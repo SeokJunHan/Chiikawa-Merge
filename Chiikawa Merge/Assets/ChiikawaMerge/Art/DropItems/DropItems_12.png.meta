@@ -56,7 +56,7 @@ TextureImporter:
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
-  spriteTessellationDetail: -1
+  spriteTessellationDetail: 0.25
   textureType: 8
   textureShape: 1
   singleChannelComponent: 0
@@ -189,7 +189,7 @@ TextureImporter:
       - {x: -573, y: 125.5}
     bones: []
     spriteID: dbe0d487e2aaf004d8c089ca51e0f869
-    internalID: 0
+    internalID: -1205979365
     vertices: []
     indices: 
     edges: []

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <Stage>k__BackingField: 8
   <DisplayName>k__BackingField: 08
-  <Sprite>k__BackingField: {fileID: 21300000, guid: 05419f4b9d27b774fbbf14086415895e, type: 3}
+  <Sprite>k__BackingField: {fileID: 21300000, guid: a8ecf4e1bb0b0d54396846f5ae5bd03c, type: 3}
   <Radius>k__BackingField: 1.145
   <Mass>k__BackingField: 1.311025
   <MergeScore>k__BackingField: 36

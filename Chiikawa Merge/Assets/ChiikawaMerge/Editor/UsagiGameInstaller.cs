@@ -26,39 +26,6 @@ namespace UsagiGame.Editor
         private static readonly Color Pink = new(1f, .76f, .8f, 1f);
         private static Sprite whiteSprite;
 
-        [MenuItem("Tools/Chiikawa Merge/Rebuild TitleScene")]
-        public static void RebuildTitleScene()
-        {
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-            EnsureFolders();
-            AssetDatabase.Refresh();
-            ConfigureUiTextures();
-            CreateTitleScene();
-            AssetDatabase.SaveAssets();
-            AssetDatabase.Refresh();
-            Debug.Log("TitleScene 재구성이 완료되었습니다. StartChoicePanel 연결을 확인하세요.");
-        }
-
-        private static void EnsureFolders()
-        {
-            EnsureFolder(DataPath);
-            EnsureFolder(PrefabPath);
-            EnsureFolder(ScenePath);
-        }
-
-        private static void EnsureFolder(string path)
-        {
-            string[] parts = path.Split('/');
-            string current = parts[0];
-            for (int i = 1; i < parts.Length; i++)
-            {
-                string next = current + "/" + parts[i];
-                if (!AssetDatabase.IsValidFolder(next)) AssetDatabase.CreateFolder(current, parts[i]);
-                current = next;
-            }
-        }
-
         private static void ConfigureDropItemTextures()
         {
             for (int i = 1; i <= Names.Length; i++)
@@ -75,19 +42,6 @@ namespace UsagiGame.Editor
             }
         }
 
-        private static void ConfigureUiTextures()
-        {
-            const string path = Root + "/Art/UI/usagi_background.png";
-            if (AssetImporter.GetAtPath(path) is not TextureImporter importer) return;
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.maxTextureSize = 2048;
-            importer.textureCompression = TextureImporterCompression.CompressedHQ;
-            importer.SaveAndReimport();
-        }
-
         private static PhysicsMaterial2D CreatePhysicsMaterial()
         {
             string path = DataPath + "/DropItemPhysics.physicsMaterial2D";
@@ -97,7 +51,7 @@ namespace UsagiGame.Editor
                 material = new PhysicsMaterial2D("Drop Item Physics");
                 AssetDatabase.CreateAsset(material, path);
             }
-            material.friction = .3f;
+            material.friction = .6f;
             material.bounciness = .05f;
             EditorUtility.SetDirty(material);
             return material;
@@ -168,9 +122,12 @@ namespace UsagiGame.Editor
             GameObject root = new("DropItem");
             Rigidbody2D body = root.AddComponent<Rigidbody2D>();
             body.gravityScale = 1f;
+            body.linearDamping = 1f;
+            body.angularDamping = 2f;
             body.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
             PolygonCollider2D spriteCollider = root.AddComponent<PolygonCollider2D>();
             spriteCollider.sharedMaterial = material;
+            spriteCollider.useDelaunayMesh = false;
             GameObject visual = new("Visual");
             visual.transform.SetParent(root.transform, false);
             SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
@@ -182,88 +139,6 @@ namespace UsagiGame.Editor
             GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, path);
             UnityEngine.Object.DestroyImmediate(root);
             return saved.GetComponent<DropItemActor>();
-        }
-
-        private static void CreateTitleScene()
-        {
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            Camera titleCamera = CreateCamera(new Vector3(0, 0, -10), 9.6f, new Color(1f, .88f, .64f));
-            CreateBackground(titleCamera);
-            Canvas canvas = CreateCanvas();
-            RectTransform safe = CreateSafeRoot(canvas.transform);
-            Image mascot = CreateImage(safe, "FlowerCrownUsagi", new Vector2(.12f, .432f), new Vector2(.88f, .773f), Color.white);
-            mascot.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/DropItems/DropItems_07.png");
-            mascot.preserveAspect = true;
-            mascot.raycastTarget = false;
-
-            TMP_Text title = CreateText(safe, "USAGI MERGE", 82, new Vector2(.04f, .765f), new Vector2(.96f, .91f), TextAlignmentOptions.Center);
-            title.text = "USAGI <color=#AB4560>MERGE</color>";
-            title.characterSpacing = 4f;
-            TMP_Text best = CreateText(safe, "BEST  0", 34, new Vector2(.18f, .37f), new Vector2(.82f, .432f), TextAlignmentOptions.Center);
-            Button start = CreateButton(safe, "START", new Vector2(.22f, .245f), new Vector2(.78f, .346f));
-            Button settings = CreateButton(safe, "SETTINGS", new Vector2(.18f, .154f), new Vector2(.49f, .222f));
-            Button themes = CreateButton(safe, "THEMES", new Vector2(.51f, .154f), new Vector2(.82f, .222f));
-            CreateText(safe, "좌우로 움직이고 손을 떼면 떨어져요", 25, new Vector2(.08f, .08f), new Vector2(.92f, .15f), TextAlignmentOptions.Center);
-
-            GameObject settingsPanel = CreatePanel(safe, "SettingsPanel", Cream);
-            CreateText(settingsPanel.transform, "SETTINGS", 48, new Vector2(.1f, .72f), new Vector2(.9f, .85f), TextAlignmentOptions.Center);
-            Toggle bgm = CreateToggle(settingsPanel.transform, "BGM", .61f);
-            Toggle sfx = CreateToggle(settingsPanel.transform, "SFX", .51f);
-            Toggle vibration = CreateToggle(settingsPanel.transform, "VIBRATION", .41f);
-            Button close = CreateButton(settingsPanel.transform, "SAVE & CLOSE", new Vector2(.25f, .2f), new Vector2(.75f, .3f));
-
-            GameObject startChoicePanel = CreatePanel(safe, "StartChoicePanel", Cream);
-            CreateText(startChoicePanel.transform, "CONTINUE?", 48, new Vector2(.1f, .68f), new Vector2(.9f, .82f), TextAlignmentOptions.Center);
-            Button continueGame = CreateButton(startChoicePanel.transform, "CONTINUE", new Vector2(.24f, .49f), new Vector2(.76f, .59f));
-            Button newGame = CreateButton(startChoicePanel.transform, "NEW GAME", new Vector2(.24f, .37f), new Vector2(.76f, .47f));
-            Button cancelStart = CreateButton(startChoicePanel.transform, "CANCEL", new Vector2(.3f, .25f), new Vector2(.7f, .33f));
-
-            GameObject controllerObject = new("TitleController");
-            CreateThemePicker(controllerObject, safe, themes);
-            TitleController controller = controllerObject.AddComponent<TitleController>();
-            SetObject(controller, "highScoreText", best);
-            SetObject(controller, "settingsPanel", settingsPanel);
-            SetObject(controller, "bgmToggle", bgm);
-            SetObject(controller, "sfxToggle", sfx);
-            SetObject(controller, "vibrationToggle", vibration);
-            SetObject(controller, "startChoicePanel", startChoicePanel);
-            UnityEventTools.AddPersistentListener(start.onClick, controller.StartGame);
-            UnityEventTools.AddPersistentListener(settings.onClick, controller.OpenSettings);
-            UnityEventTools.AddPersistentListener(close.onClick, controller.SaveSettings);
-            UnityEventTools.AddPersistentListener(continueGame.onClick, controller.ContinueGame);
-            UnityEventTools.AddPersistentListener(newGame.onClick, controller.StartNewGame);
-            UnityEventTools.AddPersistentListener(cancelStart.onClick, controller.CloseStartChoice);
-            settingsPanel.SetActive(false); startChoicePanel.SetActive(false);
-            EditorSceneManager.SaveScene(scene, ScenePath + "/TitleScene.unity");
-        }
-
-        private static void CreateThemePicker(GameObject controller, RectTransform safe, Button open)
-        {
-            GameObject panel = CreatePanel(safe, "ThemePanel", Cream);
-            Transform parent = panel.transform;
-            TMP_Text title = CreateText(parent, "Theme", 54, new Vector2(.1f, .78f), new Vector2(.9f, .9f), TextAlignmentOptions.Center);
-            Image room = CreateImage(parent, "RoomPreview", new Vector2(.14f, .37f), new Vector2(.86f, .76f), Color.white);
-            room.preserveAspect = true;
-            Image box = CreateImage(parent, "BoxPreview", new Vector2(.36f, .47f), new Vector2(.64f, .66f), Color.white);
-            box.preserveAspect = true;
-            Button previous = CreateButton(parent, "<", new Vector2(.06f, .25f), new Vector2(.19f, .34f));
-            Button apply = CreateButton(parent, "APPLY", new Vector2(.21f, .25f), new Vector2(.79f, .34f));
-            Button next = CreateButton(parent, ">", new Vector2(.81f, .25f), new Vector2(.94f, .34f));
-            Button close = CreateButton(parent, "BACK", new Vector2(.32f, .12f), new Vector2(.68f, .2f));
-            var picker = controller.AddComponent<ThemePicker>();
-            SetObject(picker, "catalog", AssetDatabase.LoadAssetAtPath<ThemeCatalog>(DataPath + "/ThemeCatalog.asset"));
-            SetObject(picker, "panel", panel);
-            SetObject(picker, "title", title);
-            SetObject(picker, "room", room);
-            SetObject(picker, "box", box);
-            SetObject(picker, "apply", apply);
-            SetObject(picker, "applyLabel", apply.GetComponentInChildren<TMP_Text>());
-            UnityEventTools.AddPersistentListener(open.onClick, picker.Open);
-            UnityEventTools.AddPersistentListener(previous.onClick, picker.Previous);
-            UnityEventTools.AddPersistentListener(next.onClick, picker.Next);
-            UnityEventTools.AddPersistentListener(apply.onClick, picker.Apply);
-            UnityEventTools.AddPersistentListener(close.onClick, picker.Close);
-            panel.SetActive(false);
         }
 
         private static void CreateGameScene(GameRuleConfig rules, DropItemActor prefab, PhysicsMaterial2D material)
@@ -436,17 +311,6 @@ namespace UsagiGame.Editor
             TMP_Text text = CreateText(image.transform, label, 30, Vector2.zero, Vector2.one, TextAlignmentOptions.Center);
             text.raycastTarget = false;
             return button;
-        }
-
-        private static Toggle CreateToggle(Transform parent, string label, float y)
-        {
-            RectTransform root = NewRect(label + "Toggle", parent, new Vector2(.25f, y), new Vector2(.75f, y + .07f));
-            Image background = CreateCard(root, "Background", new Vector2(0, .1f), new Vector2(.14f, .9f));
-            Image check = CreateCard(background.transform, "Checkmark", new Vector2(.18f, .18f), new Vector2(.82f, .82f));
-            check.color = new Color(.65f, .81f, .51f);
-            Toggle toggle = root.gameObject.AddComponent<Toggle>(); toggle.targetGraphic = background; toggle.graphic = check;
-            CreateText(root, label, 27, new Vector2(.2f, 0), Vector2.one, TextAlignmentOptions.Left);
-            return toggle;
         }
 
         private static GameObject CreatePanel(Transform parent, string name, Color color)

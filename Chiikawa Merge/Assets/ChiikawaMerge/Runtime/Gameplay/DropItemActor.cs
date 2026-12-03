@@ -32,6 +32,8 @@ namespace UsagiGame
             }
 
             body.gravityScale = 1f;
+            body.linearDamping = 1f;
+            body.angularDamping = 2f;
             body.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
 
             if (spriteCollider == null)
@@ -41,6 +43,9 @@ namespace UsagiGame
             }
 
             CircleCollider2D oldCircle = GetComponent<CircleCollider2D>();
+            if (spriteCollider.sharedMaterial == null && oldCircle != null)
+                spriteCollider.sharedMaterial = oldCircle.sharedMaterial;
+            spriteCollider.useDelaunayMesh = false;
             if (oldCircle != null) oldCircle.enabled = false;
 
             if (spriteRenderer == null)

@@ -1,10 +1,16 @@
 fileFormatVersion: 2
-guid: 32aae7f6ccb6bfd4fb2296527b8fce31
+guid: 9afed92883f6d9748acab10de18b4c04
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5707619340417507081
-    second: DropItems_10_0
+      213: -8160052542364595214
+    second: DropItems_07_0
+  - first:
+      213: -5012599213604221872
+    second: DropItems_07_1
+  - first:
+      213: -6858294550695950422
+    second: DropItems_07_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,12 +145,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: DropItems_10_0
+      name: DropItems_07_0
       rect:
         serializedVersion: 2
-        x: 222
+        x: 379
         y: 58
-        width: 1919
+        width: 1542
         height: 2247
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -154,8 +160,52 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 90f1cb2cc89853f40800000000000000
-      internalID: 5707619340417507081
+      spriteID: 2fbc5df427ba1ce80800000000000000
+      internalID: -8160052542364595214
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DropItems_07_1
+      rect:
+        serializedVersion: 2
+        x: 1889
+        y: 493
+        width: 40
+        height: 93
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05cc7b7b29baf6ab0800000000000000
+      internalID: -5012599213604221872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: DropItems_07_2
+      rect:
+        serializedVersion: 2
+        x: 1943
+        y: 501
+        width: 42
+        height: 87
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa745c4617172d0a0800000000000000
+      internalID: -6858294550695950422
       vertices: []
       indices: 
       edges: []
@@ -163,30 +213,30 @@ TextureImporter:
     outline: []
     customData: 
     physicsShape:
-    - - {x: -943.47107, y: 821.86523}
-      - {x: -927.23926, y: -111.61133}
-      - {x: -904.9206, y: -215.10547}
-      - {x: -868.3992, y: -304.39453}
-      - {x: -801.4431, y: -401.80078}
-      - {x: -328.69315, y: -931.44727}
-      - {x: -202.897, y: -994.35547}
-      - {x: -58.84013, y: -1026.8242}
-      - {x: 10.14485, y: -1034.9414}
-      - {x: 133.91202, y: -1039}
-      - {x: 275.9399, y: -1028.8535}
-      - {x: 409.85193, y: -998.41406}
-      - {x: 911.0075, y: -773.1621}
-      - {x: 935.35516, y: -746.78125}
-      - {x: 945.5, y: -704.166}
-      - {x: 687.8208, y: 326.7168}
-      - {x: 604.63306, y: 472.82617}
-      - {x: 539.706, y: 541.82227}
-      - {x: 444.34442, y: 612.84766}
-      - {x: -458.5472, y: 1000.44336}
-      - {x: -557.96674, y: 1032.9121}
-      - {x: -637.09656, y: 1039}
-      - {x: -728.4002, y: 1018.70703}
-      - {x: -923.18134, y: 892.8906}
+    - - {x: -443, y: -227.5}
+      - {x: -442, y: -231.5}
+      - {x: -422, y: -249.5}
+      - {x: -351, y: -298.5}
+      - {x: -162, y: -428.5}
+      - {x: -154, y: -430.5}
+      - {x: 105, y: -430.5}
+      - {x: 132, y: -428.5}
+      - {x: 365, y: -298.5}
+      - {x: 441, y: -241.5}
+      - {x: 444, y: -232.5}
+      - {x: 444, y: -223.5}
+      - {x: 386, y: 172.5}
+      - {x: 384, y: 184.5}
+      - {x: 274, y: 320.5}
+      - {x: 224, y: 368.5}
+      - {x: 55, y: 430.5}
+      - {x: -67, y: 430.5}
+      - {x: -137, y: 414.5}
+      - {x: -149, y: 411.5}
+      - {x: -221, y: 375.5}
+      - {x: -310, y: 306.5}
+      - {x: -398, y: 182.5}
+      - {x: -403, y: 172.5}
     bones: []
     spriteID: 5e97eb03825dee720800000000000000
     internalID: 1537655665
@@ -198,7 +248,9 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      DropItems_10_0: 5707619340417507081
+      DropItems_07_0: -8160052542364595214
+      DropItems_07_1: -5012599213604221872
+      DropItems_07_2: -6858294550695950422
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
