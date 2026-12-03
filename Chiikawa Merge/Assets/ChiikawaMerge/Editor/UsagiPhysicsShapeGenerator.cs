@@ -1,0 +1,379 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.U2D.Sprites;
+using UnityEngine;
+
+namespace UsagiGame.Editor
+{
+    public static class UsagiPhysicsShapeGenerator
+    {
+        private const string DropItemFolder = "Assets/ChiikawaMerge/Art/DropItems";
+        private const float MaxOutlineDetail = 0.25f;
+        private const float OutlineDetailStep = 0.05f;
+        private const byte AlphaTolerance = 200;
+        private const int MaxVertices = 24;
+        private const float MinPointSpacing = 0.5f;
+        private static readonly MethodInfo GenerateOutlineMethod = ResolveGenerateOutline();
+
+        private static MethodInfo ResolveGenerateOutline()
+        {
+            const BindingFlags flags = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
+            MethodInfo legacyMethod = null;
+            MethodInfo[] methods = typeof(UnityEditor.Sprites.SpriteUtility).GetMethods(flags);
+            for (int i = 0; i < methods.Length; i++)
+            {
+                MethodInfo method = methods[i];
+                if (method.Name != "GenerateOutline")
+                    continue;
+
+                ParameterInfo[] parameters = method.GetParameters();
+                if (parameters.Length < 6 || parameters[0].ParameterType != typeof(Texture2D))
+                    continue;
+                if (!IsPathArgument(parameters[5].ParameterType))
+                    continue;
+
+                if (parameters.Length == 7 && parameters[6].ParameterType == typeof(bool))
+                    return method;
+
+                if (parameters.Length == 6)
+                    legacyMethod = method;
+            }
+
+            return legacyMethod;
+        }
+
+        private static bool IsPathArgument(Type type)
+        {
+            if (type.IsByRef)
+                type = type.GetElementType();
+            return type == typeof(Vector2[][]);
+        }
+
+        [MenuItem("Tools/Chiikawa Merge/Generate Drop Item Physics Shapes")]
+        public static void GenerateAll()
+        {
+            if (GenerateOutlineMethod == null)
+            {
+                Debug.LogWarning(
+                    "SpriteUtility.GenerateOutline 시그니처를 찾지 못했습니다. 알파 컨벡스 헐로 Physics Shape를 만듭니다.");
+            }
+
+            string[] textureGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { DropItemFolder });
+            int generatedCount = 0;
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+
+            for (int i = 0; i < textureGuids.Length; i++)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(textureGuids[i]);
+                if (Generate(path, factories))
+                    generatedCount++;
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log($"Usagi Physics Shape {generatedCount}개를 사전 생성했습니다.");
+        }
+
+        private static bool Generate(string path, SpriteDataProviderFactories factories)
+        {
+            if (AssetImporter.GetAtPath(path) is not TextureImporter importer ||
+                importer.textureType != TextureImporterType.Sprite)
+                return false;
+
+            ISpriteEditorDataProvider dataProvider = factories.GetSpriteEditorDataProviderFromObject(importer);
+            if (dataProvider == null)
+                return false;
+            dataProvider.InitSpriteEditorDataProvider();
+
+            ITextureDataProvider textureProvider = dataProvider.GetDataProvider<ITextureDataProvider>();
+            ISpritePhysicsOutlineDataProvider physicsProvider =
+                dataProvider.GetDataProvider<ISpritePhysicsOutlineDataProvider>();
+            if (textureProvider == null || physicsProvider == null)
+                return false;
+            Texture2D texture = textureProvider.GetReadableTexture2D();
+            if (texture == null || texture.width <= 0 || texture.height <= 0)
+                return false;
+
+            textureProvider.GetTextureActualWidthAndHeight(out int actualWidth, out int actualHeight);
+            if (actualWidth <= 0 || actualHeight <= 0)
+                return false;
+            Vector2 importScale = new(texture.width / (float)actualWidth, texture.height / (float)actualHeight);
+            if (importScale.x <= 0f || importScale.y <= 0f)
+                return false;
+
+            SpriteRect[] spriteRects = dataProvider.GetSpriteRects();
+            if (spriteRects.Length == 0)
+                return false;
+
+            bool generatedAny = false;
+            for (int i = 0; i < spriteRects.Length; i++)
+            {
+                SpriteRect spriteRect = spriteRects[i];
+                Rect scaledRect = spriteRect.rect;
+                scaledRect.xMin *= importScale.x;
+                scaledRect.xMax *= importScale.x;
+                scaledRect.yMin *= importScale.y;
+                scaledRect.yMax *= importScale.y;
+
+                if (!TryGeneratePath(texture, scaledRect, out Vector2[] largestPath, out float detail))
+                {
+                    Debug.LogError($"{path}: 유효한 Physics Shape를 만들지 못했습니다. ({spriteRect.name})");
+                    continue;
+                }
+
+                for (int point = 0; point < largestPath.Length; point++)
+                {
+                    largestPath[point] = new Vector2(
+                        largestPath[point].x / importScale.x,
+                        largestPath[point].y / importScale.y);
+                }
+
+                physicsProvider.SetOutlines(spriteRect.spriteID, new List<Vector2[]> { largestPath });
+                physicsProvider.SetTessellationDetail(spriteRect.spriteID, detail);
+                generatedAny = true;
+            }
+
+            if (!generatedAny)
+                return false;
+
+            dataProvider.Apply();
+            importer.SaveAndReimport();
+
+            Sprite generatedSprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            int pointCount = generatedSprite != null && generatedSprite.GetPhysicsShapeCount() > 0
+                ? generatedSprite.GetPhysicsShapePointCount(0)
+                : 0;
+            if (pointCount < 3)
+            {
+                Debug.LogError($"{path}: 생성된 Physics Shape가 유효하지 않습니다.");
+                return false;
+            }
+
+            Debug.Log($"{path}: Physics Shape {pointCount} vertices");
+            return true;
+        }
+
+        private static bool TryGeneratePath(
+            Texture2D texture, Rect rect, out Vector2[] result, out float usedDetail)
+        {
+            if (GenerateOutlineMethod != null)
+            {
+                int stepCount = Mathf.RoundToInt(MaxOutlineDetail / OutlineDetailStep);
+                for (int step = 0; step <= stepCount; step++)
+                {
+                    float detail = Mathf.Max(0f, MaxOutlineDetail - step * OutlineDetailStep);
+                    if (!GenerateOutline(texture, rect, detail, out Vector2[][] paths))
+                        continue;
+
+                    Vector2[] largestPath = FindLargestPath(paths);
+                    if (largestPath == null)
+                        continue;
+                    Vector2[] convexHull = CreateConvexHull(largestPath);
+                    if (convexHull == null)
+                        continue;
+
+                    result = LimitConvexVertices(convexHull, MaxVertices);
+                    usedDetail = detail;
+                    if (result.Length >= 3)
+                        return true;
+                }
+            }
+
+            usedDetail = 0f;
+            return TryBuildAlphaHull(texture, rect, out result);
+        }
+
+        private static bool GenerateOutline(
+            Texture2D texture, Rect rect, float detail, out Vector2[][] paths)
+        {
+            paths = null;
+            if (GenerateOutlineMethod == null)
+                return false;
+
+            bool zeroExtrusion = GenerateOutlineMethod.GetParameters().Length >= 7;
+            object[] arguments = zeroExtrusion
+                ? new object[] { texture, rect, detail, AlphaTolerance, false, null, true }
+                : new object[] { texture, rect, detail, AlphaTolerance, false, null };
+
+            try
+            {
+                GenerateOutlineMethod.Invoke(null, arguments);
+            }
+            catch (TargetInvocationException)
+            {
+                return false;
+            }
+
+            paths = arguments[5] as Vector2[][];
+            return paths != null && paths.Length > 0;
+        }
+
+        private static bool TryBuildAlphaHull(Texture2D texture, Rect rect, out Vector2[] result)
+        {
+            result = null;
+            if (!texture.isReadable)
+                return false;
+
+            float xMin = Mathf.Max(rect.xMin, 0f);
+            float yMin = Mathf.Max(rect.yMin, 0f);
+            float xMax = Mathf.Min(rect.xMax, texture.width);
+            float yMax = Mathf.Min(rect.yMax, texture.height);
+            if (xMax - xMin < 1f || yMax - yMin < 1f)
+                return false;
+
+            Color32[] pixels;
+            try
+            {
+                pixels = texture.GetPixels32();
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            int textureWidth = texture.width;
+            int textureHeight = texture.height;
+            int sampleMinX = Mathf.Clamp(Mathf.FloorToInt(xMin), 0, textureWidth - 1);
+            int sampleMinY = Mathf.Clamp(Mathf.FloorToInt(yMin), 0, textureHeight - 1);
+            int sampleMaxX = Mathf.Clamp(Mathf.CeilToInt(xMax), sampleMinX + 1, textureWidth);
+            int sampleMaxY = Mathf.Clamp(Mathf.CeilToInt(yMax), sampleMinY + 1, textureHeight);
+            var boundary = new List<Vector2>(512);
+            Vector2 center = rect.center;
+
+            for (int y = sampleMinY; y < sampleMaxY; y++)
+            {
+                int row = y * textureWidth;
+                int previousRow = row - textureWidth;
+                int nextRow = row + textureWidth;
+                for (int x = sampleMinX; x < sampleMaxX; x++)
+                {
+                    if (pixels[row + x].a <= AlphaTolerance)
+                        continue;
+                    if (!IsOutlinePixel(
+                            pixels, x, y, row, previousRow, nextRow,
+                            sampleMinX, sampleMinY, sampleMaxX, sampleMaxY))
+                        continue;
+
+                    boundary.Add(new Vector2(x + 0.5f - center.x, y + 0.5f - center.y));
+                }
+            }
+
+            Vector2[] convexHull = CreateConvexHull(boundary);
+            if (convexHull == null)
+                return false;
+
+            result = LimitConvexVertices(convexHull, MaxVertices);
+            return result.Length >= 3;
+        }
+
+        private static bool IsOutlinePixel(
+            Color32[] pixels, int x, int y, int row, int previousRow, int nextRow,
+            int sampleMinX, int sampleMinY, int sampleMaxX, int sampleMaxY)
+        {
+            if (x == sampleMinX || y == sampleMinY || x == sampleMaxX - 1 || y == sampleMaxY - 1)
+                return true;
+
+            return pixels[row + x - 1].a <= AlphaTolerance ||
+                   pixels[row + x + 1].a <= AlphaTolerance ||
+                   pixels[previousRow + x].a <= AlphaTolerance ||
+                   pixels[nextRow + x].a <= AlphaTolerance;
+        }
+
+        private static Vector2[] CreateConvexHull(IReadOnlyList<Vector2> points)
+        {
+            int count = points.Count;
+            if (count < 3)
+                return null;
+
+            var sorted = new List<Vector2>(count);
+            for (int i = 0; i < count; i++)
+                sorted.Add(points[i]);
+            sorted.Sort((a, b) => a.x != b.x ? a.x.CompareTo(b.x) : a.y.CompareTo(b.y));
+
+            var hull = new List<Vector2>(count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                while (hull.Count >= 2 && Cross(hull[^2], hull[^1], sorted[i]) <= 0f)
+                    hull.RemoveAt(hull.Count - 1);
+                hull.Add(sorted[i]);
+            }
+
+            int lowerCount = hull.Count;
+            for (int i = sorted.Count - 2; i >= 0; i--)
+            {
+                while (hull.Count > lowerCount && Cross(hull[^2], hull[^1], sorted[i]) <= 0f)
+                    hull.RemoveAt(hull.Count - 1);
+                hull.Add(sorted[i]);
+            }
+
+            if (hull.Count > 0)
+                hull.RemoveAt(hull.Count - 1);
+            return hull.Count >= 3 ? hull.ToArray() : null;
+        }
+
+        private static Vector2[] LimitConvexVertices(Vector2[] path, int maxVertices)
+        {
+            if (path.Length <= maxVertices)
+                return path;
+
+            var limited = new Vector2[maxVertices];
+            for (int i = 0; i < maxVertices; i++)
+                limited[i] = path[i * path.Length / maxVertices];
+            return RemoveClosePoints(limited) ?? limited;
+        }
+
+        private static Vector2[] RemoveClosePoints(Vector2[] path)
+        {
+            if (path.Length < 3)
+                return null;
+
+            var kept = new List<Vector2>(path.Length) { path[0] };
+            float minDistanceSqr = MinPointSpacing * MinPointSpacing;
+            for (int i = 1; i < path.Length; i++)
+            {
+                if ((path[i] - kept[^1]).sqrMagnitude < minDistanceSqr)
+                    continue;
+                kept.Add(path[i]);
+            }
+
+            if (kept.Count >= 2 && (kept[0] - kept[^1]).sqrMagnitude < minDistanceSqr)
+                kept.RemoveAt(kept.Count - 1);
+
+            return kept.Count >= 3 ? kept.ToArray() : null;
+        }
+
+        private static float Cross(Vector2 origin, Vector2 a, Vector2 b) =>
+            (a.x - origin.x) * (b.y - origin.y) - (a.y - origin.y) * (b.x - origin.x);
+
+        private static Vector2[] FindLargestPath(Vector2[][] paths)
+        {
+            Vector2[] largest = null;
+            float largestArea = 0f;
+
+            for (int i = 0; i < paths.Length; i++)
+            {
+                Vector2[] path = paths[i];
+                if (path == null || path.Length < 3)
+                    continue;
+
+                float area = 0f;
+                for (int point = 0; point < path.Length; point++)
+                {
+                    Vector2 current = path[point];
+                    Vector2 next = path[(point + 1) % path.Length];
+                    area += current.x * next.y - next.x * current.y;
+                }
+
+                area = Mathf.Abs(area);
+                if (area <= largestArea)
+                    continue;
+                largestArea = area;
+                largest = path;
+            }
+
+            return largest;
+        }
+    }
+}
