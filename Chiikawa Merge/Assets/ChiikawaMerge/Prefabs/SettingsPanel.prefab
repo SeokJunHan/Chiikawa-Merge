@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BGM
+  m_text: 배경 음악
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -450,7 +450,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: VIBRATION
+  m_text: 진동
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -795,7 +795,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SAVE & CLOSE
+  m_text: 저장 후 닫기
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -1018,7 +1018,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SFX
+  m_text: 효과음
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -1155,7 +1155,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SETTINGS
+  m_text: 설정
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}

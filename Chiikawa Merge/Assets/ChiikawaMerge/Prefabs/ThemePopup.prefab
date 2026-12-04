@@ -168,7 +168,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Themes
+  m_text: 테마
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -523,7 +523,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Theme name
+  m_text: 테마 이름
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -660,7 +660,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Current theme
+  m_text: 사용 중인 테마
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -930,7 +930,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BACK
+  m_text: 뒤로
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1200,7 +1200,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: APPLY
+  m_text: 적용
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

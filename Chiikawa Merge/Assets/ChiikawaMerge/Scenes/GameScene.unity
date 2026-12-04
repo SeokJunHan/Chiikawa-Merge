@@ -322,7 +322,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BEST 0
+  m_text: 최고 점수 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -1239,7 +1239,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SCORE 0
+  m_text: 점수 0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -2683,7 +2683,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RETRY
+  m_text: 다시 하기
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -2959,7 +2959,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CONTINUE
+  m_text: 이어하기
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -3298,7 +3298,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TITLE
+  m_text: 타이틀로
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -3435,7 +3435,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: TITLE
+  m_text: 타이틀로
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -4146,7 +4146,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RESTART
+  m_text: 다시 시작
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -4472,7 +4472,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PAUSED
+  m_text: 일시 정지
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -4742,7 +4742,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: GAME OVER
+  m_text: 게임 종료
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -5368,7 +5368,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NEW RECORD!
+  m_text: 신기록!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}

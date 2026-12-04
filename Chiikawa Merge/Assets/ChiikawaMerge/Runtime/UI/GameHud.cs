@@ -66,8 +66,8 @@ namespace UsagiGame
         {
             pausePanel.SetActive(false);
             resultPanel.SetActive(true);
-            resultScoreText.text = $"SCORE  {score:N0}";
-            resultHighScoreText.text = $"BEST  {LocalSave.HighScore:N0}";
+            resultScoreText.text = $"점수  {score:N0}";
+            resultHighScoreText.text = $"최고 점수  {LocalSave.HighScore:N0}";
             newRecordLabel.SetActive(newRecord);
             if (!ranking) SetupResultRanking();
             ranking.OpenResult(score);

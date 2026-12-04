@@ -84,10 +84,10 @@ namespace UsagiGame
             bool unlocked = catalog.IsUnlocked(index);
             bool equipped = index == catalog.SelectedIndex;
             detail.text = unlocked
-                ? (equipped ? "Current theme" : "Ready to apply")
-                : $"Unlock at {theme.RequiredHighScore:N0} points  (Best: {LocalSave.HighScore:N0})";
+                ? (equipped ? "사용 중인 테마" : "적용 가능")
+                : $"{theme.RequiredHighScore:N0}점 달성 시 해금 (내 최고 점수: {LocalSave.HighScore:N0}점)";
             apply.interactable = unlocked && !equipped;
-            applyLabel.text = equipped ? "SELECTED" : "APPLY";
+            applyLabel.text = equipped ? "사용 중" : "적용";
         }
 
         public void Apply()

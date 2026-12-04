@@ -637,7 +637,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: BEST  0
+  m_text: 최고 점수  0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -1585,7 +1585,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: START
+  m_text: 게임 시작
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -1722,7 +1722,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: RANKING
+  m_text: 랭킹
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -2215,7 +2215,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SETTINGS
+  m_text: 설정
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -2579,7 +2579,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: THEMES
+  m_text: 테마
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}

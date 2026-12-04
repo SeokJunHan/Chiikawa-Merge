@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CANCEL
+  m_text: 취소
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -339,7 +339,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NEW GAME
+  m_text: 새 게임
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
@@ -476,7 +476,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CONTINUE
+  m_text: 이어하기
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}
   m_sharedMaterial: {fileID: 614557012744945304, guid: ff0bc3bc376869a458da2b5f7ed97d5d, type: 2}

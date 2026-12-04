@@ -20,7 +20,7 @@ namespace UsagiGame
         private void Start()
         {
             ranking.InitializeHome(nicknameLabel);
-            highScoreText.text = $"BEST  {LocalSave.HighScore:N0}";
+            highScoreText.text = $"최고 점수  {LocalSave.HighScore:N0}";
             bgmToggle.SetIsOnWithoutNotify(LocalSave.BgmEnabled);
             sfxToggle.SetIsOnWithoutNotify(LocalSave.SfxEnabled);
             vibrationToggle.SetIsOnWithoutNotify(LocalSave.VibrationEnabled);
