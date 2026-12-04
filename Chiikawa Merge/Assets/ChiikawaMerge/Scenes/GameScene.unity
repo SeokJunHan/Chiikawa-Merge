@@ -1452,15 +1452,15 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
-  m_Color: {r: 1, g: 0.3, b: 0.2, a: 0.25}
+  m_Sprite: {fileID: 21300000, guid: f32b75c4aaf749e786ee3fc5fef246b1, type: 3}
+  m_Color: {r: 1, g: 0.3, b: 0.2, a: 0.5019608}
   m_FlipX: 0
   m_FlipY: 0
-  m_DrawMode: 0
-  m_Size: {x: 0.16, y: 0.16}
+  m_DrawMode: 2
+  m_Size: {x: 8.5, y: 0.05}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!4 &397587263
 Transform:
@@ -1471,8 +1471,8 @@ Transform:
   m_GameObject: {fileID: 397587261}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 10.9025, z: 0}
-  m_LocalScale: {x: 58.8125, y: 0.375, z: 1}
+  m_LocalPosition: {x: 0, y: 9.77, z: 0}
+  m_LocalScale: {x: 1, y: 2, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1459700619}
@@ -3616,8 +3616,8 @@ Transform:
   m_GameObject: {fileID: 1355029145}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 10.24415, z: 0}
-  m_LocalScale: {x: 0.25, y: 8.229375, z: 1}
+  m_LocalPosition: {x: 0, y: 6.425551, z: 0}
+  m_LocalScale: {x: 0.5, y: 57.65235, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1459700619}
@@ -3671,8 +3671,8 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.5}
+  m_Sprite: {fileID: 21300000, guid: b337d96d87b4d8941a09b94898c756b6, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5242,8 +5242,6 @@ MonoBehaviour:
   mergeResolver: {fileID: 1959204399}
   preview: {fileID: 957689488}
   aimLine: {fileID: 1355029147}
-  readyColor: {r: 1, g: 1, b: 1, a: 0.5}
-  blockedColor: {r: 1, g: 0.2, b: 0.2, a: 0.9}
   boardLayout: {fileID: 1959204397}
 --- !u!114 &1959204397
 MonoBehaviour:
@@ -5263,8 +5261,7 @@ MonoBehaviour:
   leftWall: {fileID: 56191492}
   rightWall: {fileID: 1382899946}
   dangerLine: {fileID: 397587262}
-  aimLine: {fileID: 1355029147}
-  aimViewport: 0.86
+  aimViewport: 0.92
   thickness: 0.35
 --- !u!114 &1959204398
 MonoBehaviour:
@@ -5280,9 +5277,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   rules: {fileID: 0}
   spawner: {fileID: 1959204400}
-  dangerLine: {fileID: 397587262}
-  normalColor: {r: 1, g: 0.5, b: 0.4, a: 0.25}
-  warningColor: {r: 1, g: 0.15, b: 0.1, a: 0.9}
   boardLayout: {fileID: 1959204397}
 --- !u!114 &1959204399
 MonoBehaviour:

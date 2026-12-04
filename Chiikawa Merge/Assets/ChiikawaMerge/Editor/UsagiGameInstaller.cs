@@ -126,6 +126,9 @@ namespace UsagiGame.Editor
             body.angularDamping = 2f;
             body.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
             PolygonCollider2D spriteCollider = root.AddComponent<PolygonCollider2D>();
+            CircleCollider2D circle = root.AddComponent<CircleCollider2D>();
+            circle.sharedMaterial = material;
+            circle.enabled = false;
             spriteCollider.sharedMaterial = material;
             spriteCollider.useDelaunayMesh = false;
             GameObject visual = new("Visual");
@@ -133,6 +136,7 @@ namespace UsagiGame.Editor
             SpriteRenderer renderer = visual.AddComponent<SpriteRenderer>();
             renderer.sortingOrder = 5;
             DropItemActor actor = root.AddComponent<DropItemActor>();
+            SetObject(actor, "circleCollider", circle);
             SetObject(actor, "body", body);
             SetObject(actor, "spriteCollider", spriteCollider);
             SetObject(actor, "spriteRenderer", renderer);
@@ -166,7 +170,11 @@ namespace UsagiGame.Editor
             SpriteRenderer leftWall = CreateBoardPart(world, "LeftWall", new Vector2(-wallX, wallCenterY), new Vector2(.5f, rules.DangerHeight + .5f), material);
             SpriteRenderer rightWall = CreateBoardPart(world, "RightWall", new Vector2(wallX, wallCenterY), new Vector2(.5f, rules.DangerHeight + .5f), material);
             floor.enabled = leftWall.enabled = rightWall.enabled = false;
-            SpriteRenderer danger = CreateVisual(world, "DangerLine", new Vector2(0, rules.DangerLineY), new Vector2(rules.BoardWidth, .06f), new Color(1f, .3f, .2f, .25f));
+            SpriteRenderer danger = CreateVisual(world, "DangerLine", new Vector2(0, rules.DangerLineY), new Vector2(rules.BoardWidth, .06f), new Color(.34f, .22f, .17f, .72f));
+            danger.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Root + "/Art/UI/DangerLineDash.png");
+            danger.transform.localScale = Vector3.one;
+            danger.drawMode = SpriteDrawMode.Tiled;
+            danger.size = new Vector2(rules.BoardWidth, .06f);
             SpriteRenderer aimLine = CreateVisual(world, "AimLine", new Vector2(0, rules.DangerLineY + rules.AimOffset * .5f), new Vector2(.04f, rules.AimOffset), new Color(1f, 1f, 1f, .5f));
             SpriteRenderer preview = new GameObject("Preview").AddComponent<SpriteRenderer>();
             preview.transform.SetParent(world, false);
@@ -184,10 +192,10 @@ namespace UsagiGame.Editor
             SetObject(boardLayout, "worldCamera", camera); SetObject(boardLayout, "floor", floor);
             SetObject(boardLayout, "cameraBackground", background);
             SetObject(boardLayout, "leftWall", leftWall); SetObject(boardLayout, "rightWall", rightWall);
-            SetObject(boardLayout, "dangerLine", danger); SetObject(boardLayout, "aimLine", aimLine);
+            SetObject(boardLayout, "dangerLine", danger);
             SetObject(spawner, "rules", rules); SetObject(spawner, "dropItemPrefab", prefab); SetObject(spawner, "dropItemRoot", dropItemRoot); SetInt(spawner, "dropItemLayer", -1); SetObject(spawner, "boardLayout", boardLayout);
             SetObject(resolver, "rules", rules); SetObject(resolver, "spawner", spawner);
-            SetObject(overflow, "rules", rules); SetObject(overflow, "spawner", spawner); SetObject(overflow, "dangerLine", danger); SetObject(overflow, "boardLayout", boardLayout);
+            SetObject(overflow, "rules", rules); SetObject(overflow, "spawner", spawner); SetObject(overflow, "boardLayout", boardLayout);
             SetObject(drop, "rules", rules); SetObject(drop, "worldCamera", camera); SetObject(drop, "spawner", spawner); SetObject(drop, "mergeResolver", resolver); SetObject(drop, "preview", preview); SetObject(drop, "aimLine", aimLine); SetObject(drop, "boardLayout", boardLayout);
 
             Canvas canvas = CreateCanvas();

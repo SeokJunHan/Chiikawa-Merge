@@ -10,8 +10,7 @@ namespace UsagiGame
         [SerializeField, Tooltip("왼쪽 벽입니다.")] private SpriteRenderer leftWall;
         [SerializeField, Tooltip("오른쪽 벽입니다.")] private SpriteRenderer rightWall;
         [SerializeField, Tooltip("위험선입니다.")] private SpriteRenderer dangerLine;
-        [SerializeField, Tooltip("조준선입니다.")] private SpriteRenderer aimLine;
-        [SerializeField, Range(.6f, .98f), Tooltip("조준 위치의 화면 높이 비율입니다.")] private float aimViewport = .86f;
+        [SerializeField, Range(.6f, .98f), Tooltip("조준 위치의 화면 높이 비율입니다.")] private float aimViewport = .92f;
         [SerializeField, Min(.05f), Tooltip("벽과 바닥 두께입니다.")] private float thickness = .35f;
 
         private int lastWidth;
@@ -59,8 +58,9 @@ namespace UsagiGame
             Left = bounds.min.x + halfThickness;
             Right = bounds.max.x - halfThickness;
             Bottom = bounds.min.y + halfThickness;
-            DangerY = bounds.max.y;
-            AimY = Mathf.Lerp(bounds.min.y, bounds.max.y, aimViewport);
+            AimY = worldCamera.ViewportToWorldPoint(new Vector3(.5f, aimViewport, -worldCamera.transform.position.z)).y;
+            // Reserve space above the danger line for the incoming drop.
+            DangerY = Mathf.Min(bounds.max.y, AimY - worldCamera.orthographicSize * .28f);
 
             float width = Mathf.Max(1f, Right - Left);
             float boardHeight = Mathf.Max(1f, DangerY - Bottom);
@@ -68,8 +68,9 @@ namespace UsagiGame
             SetTransform(floor, floorCollider, new Vector2(centerX, bounds.min.y), new Vector2(backgroundWidth, thickness));
             SetTransform(leftWall, leftWallCollider, new Vector2(bounds.min.x, bounds.center.y), new Vector2(thickness, bounds.size.y));
             SetTransform(rightWall, rightWallCollider, new Vector2(bounds.max.x, bounds.center.y), new Vector2(thickness, bounds.size.y));
-            SetTransform(dangerLine, null, new Vector2(centerX, bounds.max.y), new Vector2(backgroundWidth, .06f));
-            SetTransform(aimLine, null, new Vector2(aimLine.transform.position.x, (DangerY + AimY) * .5f), new Vector2(.04f, DangerY - AimY));
+            Vector3 linePosition = dangerLine.transform.position;
+            linePosition.y = DangerY;
+            dangerLine.transform.position = linePosition;
         }
 
         private static void SetTransform(SpriteRenderer renderer, BoxCollider2D boxCollider, Vector2 position, Vector2 scale)

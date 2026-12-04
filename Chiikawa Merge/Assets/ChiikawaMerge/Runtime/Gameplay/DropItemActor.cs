@@ -6,6 +6,10 @@ namespace UsagiGame
     [DisallowMultipleComponent]
     public sealed class DropItemActor : MonoBehaviour
     {
+        private enum ColliderShape { Polygon, Circle }
+
+        [SerializeField] private ColliderShape colliderShape;
+        [SerializeField, HideInInspector] private CircleCollider2D circleCollider;
         [SerializeField, Tooltip("물리 강체입니다.")] private Rigidbody2D body;
         [SerializeField, Tooltip("스프라이트 외곽 충돌체입니다.")] private PolygonCollider2D spriteCollider;
         [SerializeField, Tooltip("드롭 아이템 이미지를 표시할 렌더러입니다.")] private SpriteRenderer spriteRenderer;
@@ -18,7 +22,7 @@ namespace UsagiGame
         public int Id { get; private set; }
         public DropItemDefinition Definition { get; private set; }
         public Rigidbody2D Body => body;
-        public Collider2D Collider => spriteCollider;
+        public Collider2D Collider => colliderShape == ColliderShape.Circle ? (Collider2D)circleCollider : spriteCollider;
         public bool HasSettled { get; private set; }
         public bool IsConsumed { get; private set; }
         public int BornStep => bornStep;
@@ -41,6 +45,15 @@ namespace UsagiGame
                 spriteCollider = GetComponent<PolygonCollider2D>();
                 if (spriteCollider == null) spriteCollider = gameObject.AddComponent<PolygonCollider2D>();
             }
+
+            if (circleCollider == null) circleCollider = GetComponent<CircleCollider2D>();
+            if (colliderShape == ColliderShape.Circle && circleCollider == null)
+            {
+                circleCollider = gameObject.AddComponent<CircleCollider2D>();
+                circleCollider.sharedMaterial = spriteCollider.sharedMaterial;
+            }
+            spriteCollider.enabled = colliderShape == ColliderShape.Polygon;
+            if (circleCollider != null) circleCollider.enabled = colliderShape == ColliderShape.Circle;
 
             if (spriteRenderer == null)
             {
@@ -66,7 +79,7 @@ namespace UsagiGame
             body.simulated = true;
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
-            spriteCollider.enabled = true;
+            Collider.enabled = true;
             spriteCollider.useDelaunayMesh = true;
             body.mass = definition.Mass;
             spriteRenderer.sprite = definition.Sprite;
@@ -75,12 +88,13 @@ namespace UsagiGame
             float scale = diameter / Mathf.Max(spriteSize.x, spriteSize.y);
             spriteRenderer.transform.localScale = Vector3.one * scale;
             ApplySpriteShape(definition.Sprite, scale);
+            if (colliderShape == ColliderShape.Circle) FitCircle(spriteCollider, circleCollider);
         }
 
         public void Consume()
         {
             IsConsumed = true;
-            spriteCollider.enabled = false;
+            Collider.enabled = false;
             body.simulated = false;
         }
 
@@ -106,6 +120,45 @@ namespace UsagiGame
                 for (int i = 0; i < shapePoints.Count; i++) shapePoints[i] *= scale;
                 spriteCollider.SetPath(path, shapePoints);
             }
+        }
+
+        public void FitCircle(PolygonCollider2D polygon, CircleCollider2D circle)
+        {
+            Bounds bounds = default;
+            bool hasPoint = false;
+            for (int path = 0; path < polygon.pathCount; path++)
+            {
+                polygon.GetPath(path, shapePoints);
+                foreach (Vector2 point in shapePoints)
+                {
+                    if (hasPoint) bounds.Encapsulate(point);
+                    else bounds = new Bounds(point, Vector3.zero);
+                    hasPoint = true;
+                }
+            }
+            if (!hasPoint) return;
+
+            Vector2 center = bounds.center;
+            float perimeter = 0f;
+            float weightedDistance = 0f;
+            for (int path = 0; path < polygon.pathCount; path++)
+            {
+                polygon.GetPath(path, shapePoints);
+                if (shapePoints.Count < 2) continue;
+                Vector2 start = shapePoints[shapePoints.Count - 1] - center;
+                foreach (Vector2 point in shapePoints)
+                {
+                    Vector2 end = point - center;
+                    float length = Vector2.Distance(start, end);
+                    // Simpson's rule approximates the mean distance along this edge.
+                    float midpointDistance = ((start + end) * 0.5f).magnitude;
+                    weightedDistance += length * (start.magnitude + 4f * midpointDistance + end.magnitude) / 6f;
+                    perimeter += length;
+                    start = end;
+                }
+            }
+            circle.offset = polygon.offset + center;
+            circle.radius = Mathf.Max(0.0001f, perimeter > 0f ? weightedDistance / perimeter : 0f);
         }
 
         private void OnCollisionEnter2D(Collision2D collision)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -12,15 +13,18 @@ namespace UsagiGame
         [SerializeField, Tooltip("합체 처리기입니다.")] private MergeResolver mergeResolver;
         [SerializeField, Tooltip("대기 드롭 아이템 표시입니다.")] private SpriteRenderer preview;
         [SerializeField, Tooltip("조준선 표시입니다.")] private SpriteRenderer aimLine;
-        [SerializeField, Tooltip("정상 조준선 색입니다.")] private Color readyColor = new(1f, 1f, 1f, 0.5f);
-        [SerializeField, Tooltip("생성 불가 조준선 색입니다.")] private Color blockedColor = new(1f, 0.2f, 0.2f, 0.9f);
         [SerializeField, Tooltip("화면 비율에 맞춘 보드 경계입니다.")] private BoardLayout boardLayout;
 
         private bool running;
         private bool tracking;
         private int pointerId;
         private float aimX;
+        private readonly List<Vector2> shapePoints = new(64);
+        private float colliderMinX;
+        private float colliderMaxX;
         private float nextDropTime;
+        private DropItemActor previousDrop;
+        private int previousDropId;
 
         public void CancelDrag() => tracking = false;
 
@@ -28,13 +32,19 @@ namespace UsagiGame
         {
             running = value;
             if (!value) tracking = false;
-            preview.enabled = value;
-            aimLine.enabled = value;
+            ShowAim(value && previousDrop == null);
+        }
+
+        private void ShowAim(bool visible)
+        {
+            preview.enabled = visible;
+            aimLine.enabled = visible;
         }
 
         public void ResetController()
         {
             tracking = false;
+            previousDrop = null;
             nextDropTime = 0f;
             aimX = 0f;
             RefreshPreview();
@@ -47,6 +57,15 @@ namespace UsagiGame
         private void Update()
         {
             if (!running || spawner.Current == null) return;
+            if (previousDrop != null)
+            {
+                bool stillFalling = previousDrop.Id == previousDropId && !previousDrop.IsConsumed
+                    && previousDrop.isActiveAndEnabled && !previousDrop.HasSettled
+                    && previousDrop.Collider.bounds.max.y >= boardLayout.AimY - spawner.Current.Radius;
+                if (stillFalling || Time.unscaledTime < nextDropTime) return;
+                previousDrop = null;
+                ShowAim(true);
+            }
             Pointer pointer = Pointer.current;
             if (pointer == null) return;
 
@@ -63,8 +82,11 @@ namespace UsagiGame
                 if (pointer.press.wasReleasedThisFrame)
                 {
                     tracking = false;
-                    if (spawner.Drop(aimX, mergeResolver.PhysicsStep) != null)
+                    previousDrop = spawner.Drop(aimX, mergeResolver.PhysicsStep);
+                    if (previousDrop != null)
                     {
+                        previousDropId = previousDrop.Id;
+                        ShowAim(false);
                         SoundManager.PlayDrop();
                         nextDropTime = Time.unscaledTime + rules.DropInterval;
                     }
@@ -81,11 +103,20 @@ namespace UsagiGame
         private void SetAim(Vector2 screenPosition)
         {
             Vector3 world = worldCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, -worldCamera.transform.position.z));
-            float radius = spawner.Current.Radius;
-            aimX = Mathf.Clamp(world.x, boardLayout.Left + radius, boardLayout.Right - radius);
+            // Leave room for contact generation on both the item and the wall.
+            float clearance = 2f * Physics2D.defaultContactOffset;
+            aimX = Mathf.Clamp(world.x, boardLayout.Left - colliderMinX + clearance,
+                boardLayout.Right - colliderMaxX - clearance);
             preview.transform.position = new Vector3(aimX, boardLayout.AimY, 0f);
-            aimLine.transform.position = new Vector3(aimX, (boardLayout.DangerY + boardLayout.AimY) * .5f, 0.1f);
-            aimLine.color = spawner.CanSpawnAt(aimX) ? readyColor : blockedColor;
+        }
+
+        private void LateUpdate()
+        {
+            if (!running || !aimLine.enabled) return;
+            Vector3 position = aimLine.transform.position;
+            position.x += aimX - aimLine.bounds.center.x;
+            position.y += boardLayout.AimY - aimLine.bounds.max.y;
+            aimLine.transform.position = position;
         }
 
         private void RefreshPreview()
@@ -95,6 +126,24 @@ namespace UsagiGame
             preview.sprite = dropItem.Sprite;
             float scale = dropItem.Radius * 2f / Mathf.Max(dropItem.Sprite.bounds.size.x, dropItem.Sprite.bounds.size.y);
             preview.transform.localScale = Vector3.one * scale;
+            colliderMinX = -dropItem.Radius;
+            colliderMaxX = dropItem.Radius;
+            int paths = dropItem.Sprite.GetPhysicsShapeCount();
+            if (paths > 0)
+            {
+                colliderMinX = float.PositiveInfinity;
+                colliderMaxX = float.NegativeInfinity;
+                for (int path = 0; path < paths; path++)
+                {
+                    shapePoints.Clear();
+                    dropItem.Sprite.GetPhysicsShape(path, shapePoints);
+                    foreach (Vector2 point in shapePoints)
+                    {
+                        colliderMinX = Mathf.Min(colliderMinX, point.x * scale);
+                        colliderMaxX = Mathf.Max(colliderMaxX, point.x * scale);
+                    }
+                }
+            }
             SetAim(worldCamera.WorldToScreenPoint(new Vector3(aimX, boardLayout.AimY)));
         }
     }
