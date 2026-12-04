@@ -23,7 +23,7 @@ namespace UsagiGame
         private readonly List<DropItemActor> active = new(64);
         private readonly List<DropItemActor> pendingReturns = new(16);
         private readonly Stack<DropItemActor> pool = new(InitialPoolSize);
-        private readonly Collider2D[] overlapBuffer = new Collider2D[8];
+        private readonly List<Collider2D> overlapBuffer = new(8);
         private readonly Dictionary<DropItemDefinition, Vector2> colliderExtentsX = new(16);
         private readonly System.Random random = new();
         private ContactFilter2D spawnFilter;
@@ -104,7 +104,7 @@ namespace UsagiGame
             for (int i = 0; i < count; i++)
             {
                 Rigidbody2D body = overlapBuffer[i].attachedRigidbody;
-                if (body != null && body.bodyType == RigidbodyType2D.Dynamic) return false;
+                if (body != null && body.TryGetComponent(out DropItemActor item) && !item.IsConsumed && !item.HasSettled) return false;
             }
             return true;
         }
@@ -189,7 +189,8 @@ namespace UsagiGame
                 DropItemDefinition definition = rules.GetByStage(saved.Stage);
                 if (definition == null) continue;
 
-                DropItemActor actor = Spawn(definition, saved.Position, physicsStep, true);
+                DropItemActor actor = Spawn(definition, saved.Position, physicsStep, !saved.WasFalling);
+                actor.HasTouchedDropItem = !saved.HadNoItemContact;
                 actor.transform.rotation = Quaternion.Euler(0f, 0f, saved.Rotation);
                 actor.Body.linearVelocity = saved.Velocity;
                 actor.Body.angularVelocity = saved.AngularVelocity;

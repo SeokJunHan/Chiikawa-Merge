@@ -32,14 +32,15 @@ namespace UsagiGame
             for (int i = 0; i < dropItems.Count; i++)
             {
                 DropItemActor dropItem = dropItems[i];
-                if (dropItem == null || dropItem.IsConsumed || !dropItem.HasSettled) continue;
+                if (dropItem == null || dropItem.IsConsumed) continue;
 
                 bool escaped = dropItem.transform.position.x < boardLayout.Left - dropItem.Radius ||
                                dropItem.transform.position.x > boardLayout.Right + dropItem.Radius ||
                                dropItem.transform.position.y < boardLayout.Bottom - dropItem.Radius * 2f;
                 if (escaped) { Overflowed?.Invoke(); return; }
 
-                if (dropItem.Collider.bounds.max.y <= boardLayout.DangerY)
+                if (!dropItem.HasTouchedDropItem) continue;
+                if (dropItem.Collider.bounds.max.y < boardLayout.DangerY)
                 {
                     timers.Remove(dropItem.Id);
                     continue;

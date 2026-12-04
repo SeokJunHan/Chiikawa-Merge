@@ -29,7 +29,7 @@ namespace UsagiGame
         [field: SerializeField, Min(0f), Tooltip("드롭 사이 최소 간격입니다.")]
         public float DropInterval { get; private set; } = 0.45f;
 
-        [field: SerializeField, Min(0.1f), Tooltip("연속 위험선 초과 허용 시간입니다.")]
+        [field: SerializeField, Min(0.1f), Tooltip("착지한 아이템의 윗부분이 드롭 시작 높이에 연속으로 머물 수 있는 시간입니다.")]
         public float OverflowGrace { get; private set; } = 1f;
 
         [field: SerializeField, Min(0.1f), Tooltip("합체 직후 초기 속도 상한입니다.")]

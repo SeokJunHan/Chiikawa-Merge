@@ -14,6 +14,8 @@ namespace UsagiGame.Editor
         private const float OutlineDetailStep = 0.05f;
         private const byte AlphaTolerance = 200;
         private const int MaxVertices = 24;
+        private const float RoundedBaseHeight = 0.16f;
+        private const int BaseSegments = 8;
         private const float MinPointSpacing = 0.5f;
         private static readonly MethodInfo GenerateOutlineMethod = ResolveGenerateOutline();
 
@@ -130,6 +132,7 @@ namespace UsagiGame.Editor
                         largestPath[point].y / importScale.y);
                 }
 
+                largestPath = RoundBase(largestPath);
                 physicsProvider.SetOutlines(spriteRect.spriteID, new List<Vector2[]> { largestPath });
                 physicsProvider.SetTessellationDetail(spriteRect.spriteID, detail);
                 generatedAny = true;
@@ -311,6 +314,72 @@ namespace UsagiGame.Editor
             if (hull.Count > 0)
                 hull.RemoveAt(hull.Count - 1);
             return hull.Count >= 3 ? hull.ToArray() : null;
+        }
+
+        private static Vector2[] RoundBase(Vector2[] hull)
+        {
+            Bounds bounds = new(hull[0], Vector3.zero);
+            foreach (Vector2 point in hull)
+                bounds.Encapsulate(point);
+
+            // Clip only the bottom corners against a shallow, segmented parabola.
+            // Keeping its tip at the existing contact point preserves the resting height.
+            float bottom = bounds.min.y;
+            float leftFoot = bounds.max.x;
+            float rightFoot = bounds.min.x;
+            foreach (Vector2 point in hull)
+            {
+                if (point.y > bottom + bounds.size.y * 0.005f) continue;
+                leftFoot = Mathf.Min(leftFoot, point.x);
+                rightFoot = Mathf.Max(rightFoot, point.x);
+            }
+
+            float center = (leftFoot + rightFoot) * 0.5f;
+            float depth = bounds.size.y * RoundedBaseHeight;
+            var polygon = new List<Vector2>(hull);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float span = (side < 0 ? bounds.min.x : bounds.max.x) - center;
+                if (Mathf.Abs(span) < MinPointSpacing) continue;
+                for (int i = 0; i < BaseSegments / 2; i++)
+                {
+                    float start = 2f * i / BaseSegments;
+                    float end = 2f * (i + 1) / BaseSegments;
+                    float slope = depth * (start + end) / span;
+                    float intercept = bottom - depth * start * end;
+                    var clipped = new List<Vector2>(polygon.Count + 1);
+                    Vector2 previous = polygon[^1];
+                    float previousHeight = previous.y - intercept - slope * (previous.x - center);
+                    foreach (Vector2 current in polygon)
+                    {
+                        float height = current.y - intercept - slope * (current.x - center);
+                        if ((previousHeight < 0f && height > 0f) || (previousHeight > 0f && height < 0f))
+                            clipped.Add(Vector2.Lerp(previous, current, previousHeight / (previousHeight - height)));
+                        if (height >= 0f) clipped.Add(current);
+                        previous = current;
+                        previousHeight = height;
+                    }
+                    if (clipped.Count < 3) return hull;
+                    polygon = clipped;
+                }
+            }
+
+            // Remove the least significant corner first so long silhouette edges survive the budget.
+            while (polygon.Count > MaxVertices)
+            {
+                int remove = 0;
+                float smallest = float.PositiveInfinity;
+                for (int i = 0; i < polygon.Count; i++)
+                {
+                    float area = Mathf.Abs(Cross(polygon[(i + polygon.Count - 1) % polygon.Count],
+                        polygon[i], polygon[(i + 1) % polygon.Count]));
+                    if (area >= smallest) continue;
+                    smallest = area;
+                    remove = i;
+                }
+                polygon.RemoveAt(remove);
+            }
+            return RemoveClosePoints(polygon.ToArray()) ?? hull;
         }
 
         private static Vector2[] LimitConvexVertices(Vector2[] path, int maxVertices)

@@ -12,24 +12,27 @@ namespace UsagiGame
         [SerializeField, Tooltip("오른쪽 벽입니다.")] private SpriteRenderer rightWall;
         [SerializeField, Tooltip("위험선입니다.")] private SpriteRenderer dangerLine;
         // [SerializeField, Range(.6f, .98f), Tooltip("조준 위치의 화면 높이 비율입니다.")] private float aimViewport = .92f;
-        [SerializeField, Min(0f), Tooltip("상자 윗면(위험선)에서 드롭 시작 위치(대기 아이템 중심)까지의 월드 높이입니다. 해상도와 무관하게 유지됩니다.")]
+        [SerializeField, Min(0f), Tooltip("상자 윗면에서 드롭 시작 위치(대기 아이템 중심)까지의 월드 높이입니다. 해상도와 무관하게 유지됩니다.")]
         private float dropHeadroom = 1.4f;
         [SerializeField, Min(0f), Tooltip("드롭 시작 위치 위로 화면에 반드시 남길 월드 여백입니다. 대기 아이템 최대 반지름보다 커야 잘리지 않습니다.")]
         private float topPadding = .8f;
         [SerializeField, Min(.05f), Tooltip("벽과 바닥 두께입니다.")] private float thickness = .35f;
-        [SerializeField, Tooltip("상자 이미지 윗변에서 위험선(벽 윗끝)까지 안쪽으로 내릴 월드 거리입니다. 음수면 상자 위로 올라갑니다.")]
+        [SerializeField, Tooltip("상자 이미지 윗변에서 벽 윗끝까지 안쪽으로 내릴 월드 거리입니다. 음수면 상자 위로 올라갑니다.")]
         private float topMargin;
         [SerializeField, Tooltip("상자 이미지 아랫변에서 바닥 중심까지 안쪽으로 올릴 월드 거리입니다. 음수면 상자 아래로 내려갑니다.")]
         private float bottomMargin;
         [SerializeField, Tooltip("벽 안쪽 면에서 위험선 양 끝까지 비워 둘 월드 거리입니다. 음수면 벽 위로 걸쳐 그려집니다.")]
-        private float dangerLineInset = .2f;
+        [UnityEngine.Serialization.FormerlySerializedAs("dangerLineInset")]
+        private float dangerLineHorizontalInset = .2f;
+        [SerializeField, Min(0f), Tooltip("드롭 시작 높이에서 위험선을 아래로 내릴 월드 거리입니다.")]
+        private float dangerLineVerticalOffset = .2f;
 
         // private int lastWidth;
         // private int lastHeight;
         // private float lastOrthographicSize;
         private Bounds lastBounds;
         private Vector4 lastSettings;
-        private float lastDangerLineInset;
+        private Vector2 lastDangerLineSettings;
         private BoxCollider2D floorCollider;
         private BoxCollider2D leftWallCollider;
         private BoxCollider2D rightWallCollider;
@@ -71,10 +74,11 @@ namespace UsagiGame
                 ? cameraBackground.VisibleBounds
                 : new Bounds(worldCamera.transform.position, new Vector3(worldCamera.orthographicSize * 2f * worldCamera.aspect, worldCamera.orthographicSize * 2f));
             Vector4 settings = new(topMargin, bottomMargin, dropHeadroom, thickness);
-            if (!force && bounds == lastBounds && settings == lastSettings && Mathf.Approximately(dangerLineInset, lastDangerLineInset)) return;
+            Vector2 dangerLineSettings = new(dangerLineHorizontalInset, dangerLineVerticalOffset);
+            if (!force && bounds == lastBounds && settings == lastSettings && dangerLineSettings == lastDangerLineSettings) return;
             lastBounds = bounds;
             lastSettings = settings;
-            lastDangerLineInset = dangerLineInset;
+            lastDangerLineSettings = dangerLineSettings;
             float centerX = bounds.center.x;
             float backgroundWidth = bounds.size.x;
             float halfThickness = thickness * .5f;
@@ -87,13 +91,10 @@ namespace UsagiGame
             // AimY = worldCamera.ViewportToWorldPoint(new Vector3(.5f, aimViewport, -worldCamera.transform.position.z)).y;
             // DangerY = Mathf.Min(bounds.max.y, AimY - worldCamera.orthographicSize * .28f);
             // DangerY = bounds.max.y;
-            DangerY = topY;
-            AimY = DangerY + dropHeadroom;
+            AimY = topY + dropHeadroom;
+            DangerY = AimY - dangerLineVerticalOffset;
 
             float width = Mathf.Max(1f, Right - Left);
-            float boardHeight = Mathf.Max(1f, DangerY - Bottom);
-            float centerY = Bottom + boardHeight * .5f;
-            // Walls run from the floor center up to the danger line so their tops stay level with it.
             float wallCenterY = (floorY + topY) * .5f;
             float wallHeight = Mathf.Max(thickness, topY - floorY);
             // SetTransform(floor, floorCollider, new Vector2(centerX, bounds.min.y), new Vector2(backgroundWidth, thickness));
@@ -108,7 +109,7 @@ namespace UsagiGame
             dangerLine.transform.position = linePosition;
             // FitLength(dangerLine, width);
             // FitLength(dangerLine, backgroundWidth + thickness);
-            FitLength(dangerLine, Mathf.Max(.01f, width - dangerLineInset * 2f));
+            FitLength(dangerLine, Mathf.Max(.01f, width - dangerLineHorizontalInset * 2f));
         }
 
         private static void SetTransform(SpriteRenderer renderer, BoxCollider2D boxCollider, Vector2 position, Vector2 scale)

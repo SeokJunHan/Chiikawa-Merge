@@ -141,6 +141,8 @@ namespace UsagiGame
                     Position = actor.transform.position,
                     Rotation = actor.transform.eulerAngles.z,
                     Velocity = actor.Body.linearVelocity,
+                    WasFalling = !actor.HasSettled,
+                    HadNoItemContact = !actor.HasTouchedDropItem,
                     AngularVelocity = actor.Body.angularVelocity
                 };
             }

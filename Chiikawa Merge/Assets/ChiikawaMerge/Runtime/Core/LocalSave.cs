@@ -107,5 +107,7 @@ namespace UsagiGame
         public float Rotation;
         public Vector2 Velocity;
         public float AngularVelocity;
+        public bool WasFalling;
+        public bool HadNoItemContact;
     }
 }

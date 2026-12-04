@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HachiwareHome
   m_EditorClassIdentifier: 
   themeId: hachiware-home
-  <DisplayName>k__BackingField: Hachiware's Home
+  <DisplayName>k__BackingField: 하치와레의 집
   <Background>k__BackingField: {fileID: 21300000, guid: 63e8e20290a04c59a3ab35c5844a5465, type: 3}
   <Box>k__BackingField: {fileID: 21300000, guid: 0d802632d8674722b7efca5661ab6279, type: 3}
   <BoxOpacity>k__BackingField: 0.54

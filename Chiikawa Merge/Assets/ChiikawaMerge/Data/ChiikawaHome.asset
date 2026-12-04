@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 35367e1d77fa4d3980eb175c3724eb05, type: 3}
-  m_Name: PicnicTable
+  m_Name: ChiikawaHome
   m_EditorClassIdentifier: 
-  themeId: picnic-table
-  <DisplayName>k__BackingField: Chiikawa's Home
+  themeId: chiikawa-home
+  <DisplayName>k__BackingField: "\uCE58\uC774\uCE74\uC640\uC758 \uC9D1"
   <Background>k__BackingField: {fileID: 21300000, guid: 9b91b0eda9a740c5a53bd3faead1782e, type: 3}
   <Box>k__BackingField: {fileID: 21300000, guid: 35fc422288dd43cabd097de811f15379, type: 3}
   <BoxOpacity>k__BackingField: 0.62

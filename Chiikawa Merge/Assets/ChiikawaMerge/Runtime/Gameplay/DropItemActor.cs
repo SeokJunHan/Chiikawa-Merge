@@ -27,6 +27,7 @@ namespace UsagiGame
         public Rigidbody2D Body => body;
         public Collider2D Collider => colliderShape == ColliderShape.Circle ? (Collider2D)circleCollider : spriteCollider;
         public bool HasSettled { get; private set; }
+        public bool HasTouchedDropItem { get; internal set; }
         public bool IsConsumed { get; private set; }
         public int BornStep => bornStep;
 
@@ -40,7 +41,6 @@ namespace UsagiGame
 
             body.gravityScale = 1f;
             body.linearDamping = 1f;
-            body.angularDamping = 2f;
             body.collisionDetectionMode = CollisionDetectionMode2D.Discrete;
 
             if (spriteCollider == null)
@@ -79,6 +79,7 @@ namespace UsagiGame
             mergeResolver = resolver;
             bornStep = physicsStep;
             HasSettled = merged;
+            HasTouchedDropItem = merged;
             IsConsumed = false;
             body.simulated = true;
             body.linearVelocity = Vector2.zero;
@@ -246,6 +247,7 @@ namespace UsagiGame
         private void Report(Collider2D otherCollider)
         {
             if (IsConsumed || !otherCollider.TryGetComponent(out DropItemActor other)) return;
+            HasTouchedDropItem = true;
             mergeResolver.ReportContact(this, other);
         }
     }

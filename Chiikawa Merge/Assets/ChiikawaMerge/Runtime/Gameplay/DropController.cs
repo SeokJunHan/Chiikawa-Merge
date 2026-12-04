@@ -20,8 +20,7 @@ namespace UsagiGame
         private float aimX;
         private Vector2 colliderExtentsX;
         private float nextDropTime;
-        private DropItemActor previousDrop;
-        private int previousDropId;
+        private bool waitingForNextDrop;
 
         public void CancelDrag() => tracking = false;
 
@@ -29,7 +28,7 @@ namespace UsagiGame
         {
             running = value;
             if (!value) tracking = false;
-            ShowAim(value && previousDrop == null);
+            ShowAim(value && !waitingForNextDrop);
         }
 
         private void ShowAim(bool visible)
@@ -41,7 +40,7 @@ namespace UsagiGame
         public void ResetController()
         {
             tracking = false;
-            previousDrop = null;
+            waitingForNextDrop = false;
             nextDropTime = 0f;
             aimX = 0f;
             RefreshPreview();
@@ -54,13 +53,10 @@ namespace UsagiGame
         private void Update()
         {
             if (!running || spawner.Current == null) return;
-            if (previousDrop != null)
+            if (waitingForNextDrop)
             {
-                bool stillFalling = previousDrop.Id == previousDropId && !previousDrop.IsConsumed
-                    && previousDrop.isActiveAndEnabled && !previousDrop.HasSettled
-                    && previousDrop.Collider.bounds.max.y >= boardLayout.AimY - spawner.GetRadius(spawner.Current);
-                if (stillFalling || Time.unscaledTime < nextDropTime) return;
-                previousDrop = null;
+                if (Time.unscaledTime < nextDropTime) return;
+                waitingForNextDrop = false;
                 ShowAim(true);
             }
             Pointer pointer = Pointer.current;
@@ -79,10 +75,10 @@ namespace UsagiGame
                 if (pointer.press.wasReleasedThisFrame)
                 {
                     tracking = false;
-                    previousDrop = spawner.Drop(aimX, mergeResolver.PhysicsStep);
-                    if (previousDrop != null)
+                    DropItemActor dropped = spawner.Drop(aimX, mergeResolver.PhysicsStep);
+                    if (dropped != null)
                     {
-                        previousDropId = previousDrop.Id;
+                        waitingForNextDrop = true;
                         ShowAim(false);
                         SoundManager.PlayDrop();
                         nextDropTime = Time.unscaledTime + rules.DropInterval;

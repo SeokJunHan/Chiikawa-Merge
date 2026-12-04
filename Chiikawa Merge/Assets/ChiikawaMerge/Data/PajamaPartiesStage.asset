@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35367e1d77fa4d3980eb175c3724eb05, type: 3}
+  m_Name: PajamaPartiesStage
+  m_EditorClassIdentifier: 
+  themeId: pajama-parties-stage
+  <DisplayName>k__BackingField: "\uD30C\uC790\uB9C8\uD30C\uD2F0\uC988 \uBB34\uB300"
+  <Background>k__BackingField: {fileID: 21300000, guid: 137a383a7c774cc1b234a66020e954c0, type: 3}
+  <Box>k__BackingField: {fileID: 21300000, guid: 73354c4a3fc6436f9d3cbc564f9147b6, type: 3}
+  <BoxOpacity>k__BackingField: 0.62
+  <RequiredHighScore>k__BackingField: 2000
