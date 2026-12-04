@@ -64,7 +64,10 @@ namespace UsagiGame
                 {
                     tracking = false;
                     if (spawner.Drop(aimX, mergeResolver.PhysicsStep) != null)
+                    {
+                        SoundManager.PlayDrop();
                         nextDropTime = Time.unscaledTime + rules.DropInterval;
+                    }
                 }
             }
         }

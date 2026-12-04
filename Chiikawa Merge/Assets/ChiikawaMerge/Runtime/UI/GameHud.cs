@@ -15,6 +15,29 @@ namespace UsagiGame
         [SerializeField, Tooltip("결과 최고 점수 텍스트입니다.")] private TMP_Text resultHighScoreText;
         [SerializeField, Tooltip("신기록 표시입니다.")] private GameObject newRecordLabel;
 
+
+        private RankingView ranking;
+
+        private void SetupResultRanking()
+        {
+            var panel = (RectTransform)resultPanel.transform;
+            Place(panel.Find("GAME OVER"), .05f, .91f, .95f, .99f);
+            Place(resultScoreText.transform, .06f, .81f, .52f, .91f);
+            Place(resultHighScoreText.transform, .52f, .81f, .94f, .91f);
+            Place(newRecordLabel.transform, .12f, .70f, .88f, .80f);
+            Place(panel.Find("RETRYButton"), .07f, .035f, .48f, .135f);
+            Place(panel.Find("TITLEButton"), .52f, .035f, .93f, .135f);
+            ranking = RankingView.AttachResult(panel);
+        }
+
+        private static void Place(Transform item, float x, float y, float right, float top)
+        {
+            if (item is not RectTransform rect) return;
+            rect.anchorMin = new Vector2(x, y);
+            rect.anchorMax = new Vector2(right, top);
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+        }
+
         public void SetScore(int score)
         {
             scoreText.text = $"<size=48%>SCORE</size>\n{score:N0}";
@@ -46,6 +69,8 @@ namespace UsagiGame
             resultScoreText.text = $"SCORE  {score:N0}";
             resultHighScoreText.text = $"BEST  {LocalSave.HighScore:N0}";
             newRecordLabel.SetActive(newRecord);
+            if (!ranking) SetupResultRanking();
+            ranking.OpenResult(score);
         }
     }
 }

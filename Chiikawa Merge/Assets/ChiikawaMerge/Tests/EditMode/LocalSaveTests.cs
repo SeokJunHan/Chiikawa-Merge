@@ -12,6 +12,7 @@ namespace UsagiGame.Tests
             PlayerPrefs.DeleteKey("usagi.bgm");
             PlayerPrefs.DeleteKey("usagi.sfx");
             PlayerPrefs.DeleteKey("usagi.vibration");
+            PlayerPrefs.DeleteKey("usagi.bgmTrack");
             PlayerPrefs.DeleteKey("usagi.currentGame");
         }
 
@@ -29,6 +30,14 @@ namespace UsagiGame.Tests
             Assert.That(LocalSave.BgmEnabled, Is.True);
             LocalSave.BgmEnabled = false;
             Assert.That(LocalSave.BgmEnabled, Is.False);
+        }
+
+        [Test]
+        public void SelectedBgm_DefaultsToPajamaTrackAndPersists()
+        {
+            Assert.That(LocalSave.SelectedBgmId, Is.EqualTo(SoundCatalog.DefaultBgmId));
+            LocalSave.SelectedBgmId = "other-track";
+            Assert.That(LocalSave.SelectedBgmId, Is.EqualTo("other-track"));
         }
 
         [Test]

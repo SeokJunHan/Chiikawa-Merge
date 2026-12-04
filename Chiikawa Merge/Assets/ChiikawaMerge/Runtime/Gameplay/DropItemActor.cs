@@ -42,12 +42,6 @@ namespace UsagiGame
                 if (spriteCollider == null) spriteCollider = gameObject.AddComponent<PolygonCollider2D>();
             }
 
-            CircleCollider2D oldCircle = GetComponent<CircleCollider2D>();
-            if (spriteCollider.sharedMaterial == null && oldCircle != null)
-                spriteCollider.sharedMaterial = oldCircle.sharedMaterial;
-            spriteCollider.useDelaunayMesh = false;
-            if (oldCircle != null) oldCircle.enabled = false;
-
             if (spriteRenderer == null)
             {
                 spriteRenderer = GetComponentInChildren<SpriteRenderer>();
@@ -73,6 +67,7 @@ namespace UsagiGame
             body.linearVelocity = Vector2.zero;
             body.angularVelocity = 0f;
             spriteCollider.enabled = true;
+            spriteCollider.useDelaunayMesh = true;
             body.mass = definition.Mass;
             spriteRenderer.sprite = definition.Sprite;
             float diameter = definition.Radius * 2f;

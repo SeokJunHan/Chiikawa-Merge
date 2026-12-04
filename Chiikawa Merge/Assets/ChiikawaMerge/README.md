@@ -14,6 +14,12 @@
 
 새 스킨은 Project 창의 `Create > Chiikawa Merge > Board Theme`로 만든다. 고유한 `Theme Id`, 표시 이름, 배경 및 상자 스프라이트, 상자 불투명도와 해금 점수를 지정한 뒤 `Data/ThemeCatalog.asset`의 Themes 배열에 추가한다. 첫 항목은 처음부터 열려 있다. 저장된 선택은 Theme Id로 찾으므로 출시 후에는 이 값을 유지한다.
 
+## 닉네임과 랭킹
+
+Node.js 24와 npm을 설치한 뒤 Unity에서 `Tools > Chiikawa Merge > Ranking Server`를 연다. Play Mode 서버를 로컬 D1으로 선택하고 **로컬 D1 준비 및 Worker 시작**을 누른다. 연결을 확인한 다음 TitleScene에서 Play한다.
+
+itch.io용 빌드 전에는 같은 메뉴에서 운영 Worker의 HTTPS 주소를 저장한다. D1 생성과 Worker 배포 절차는 [랭킹 서버 안내](../../../leaderboard/README.md)에 있다.
+
 ## WebGL 빌드
 
 1. `File > Build Profiles`에서 Web 플랫폼을 선택한다.

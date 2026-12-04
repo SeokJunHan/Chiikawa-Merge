@@ -1,7 +1,7 @@
 {
   "name": "UsagiGame.Tests",
   "rootNamespace": "UsagiGame.Tests",
-  "references": ["UsagiGame.Runtime"],
+  "references": ["UsagiGame.Runtime", "UnityEngine.UI"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"],
   "autoReferenced": false

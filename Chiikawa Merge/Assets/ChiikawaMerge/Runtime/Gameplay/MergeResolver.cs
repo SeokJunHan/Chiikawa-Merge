@@ -80,6 +80,7 @@ namespace UsagiGame
             Vector2 velocity = (a.Body.linearVelocity + b.Body.linearVelocity) * 0.5f;
             int stage = a.Definition.Stage;
             ScoreAwarded?.Invoke(a.Definition.MergeScore);
+            SoundManager.PlayMerge();
 
             spawner.Remove(a);
             spawner.Remove(b);

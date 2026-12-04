@@ -14,8 +14,12 @@ namespace UsagiGame
         [SerializeField, Tooltip("진동 토글입니다.")] private Toggle vibrationToggle;
         [SerializeField, Tooltip("새 게임/이어하기 선택 패널입니다.")] private GameObject startChoicePanel;
 
+        [SerializeField] private RankingView ranking;
+        [SerializeField] private TMP_Text nicknameLabel;
+
         private void Start()
         {
+            ranking.InitializeHome(nicknameLabel);
             highScoreText.text = $"BEST  {LocalSave.HighScore:N0}";
             bgmToggle.SetIsOnWithoutNotify(LocalSave.BgmEnabled);
             sfxToggle.SetIsOnWithoutNotify(LocalSave.SfxEnabled);
@@ -67,6 +71,7 @@ namespace UsagiGame
             LocalSave.SfxEnabled = sfxToggle.isOn;
             LocalSave.VibrationEnabled = vibrationToggle.isOn;
             LocalSave.SaveSettings();
+            SoundManager.ApplySettings();
             settingsPanel.SetActive(false);
         }
     }

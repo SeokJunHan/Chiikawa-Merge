@@ -9,6 +9,7 @@ namespace UsagiGame
         private const string BgmKey = "usagi.bgm";
         private const string SfxKey = "usagi.sfx";
         private const string VibrationKey = "usagi.vibration";
+        private const string BgmTrackKey = "usagi.bgmTrack";
         private const string CurrentGameKey = "usagi.currentGame";
 
         private static bool resumeRequested;
@@ -16,6 +17,16 @@ namespace UsagiGame
         public static int HighScore => PlayerPrefs.GetInt(HighScoreKey, 0);
         public static bool BgmEnabled { get => GetBool(BgmKey); set => SetBool(BgmKey, value); }
         public static bool SfxEnabled { get => GetBool(SfxKey); set => SetBool(SfxKey, value); }
+
+        public static string SelectedBgmId
+        {
+            get
+            {
+                string id = PlayerPrefs.GetString(BgmTrackKey, SoundCatalog.DefaultBgmId);
+                return string.IsNullOrEmpty(id) ? SoundCatalog.DefaultBgmId : id;
+            }
+            set => PlayerPrefs.SetString(BgmTrackKey, string.IsNullOrEmpty(value) ? SoundCatalog.DefaultBgmId : value);
+        }
         public static bool VibrationEnabled { get => GetBool(VibrationKey); set => SetBool(VibrationKey, value); }
         public static bool HasCurrentGame => PlayerPrefs.HasKey(CurrentGameKey);
 

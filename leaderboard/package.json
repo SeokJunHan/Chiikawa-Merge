@@ -1,0 +1,7 @@
+{
+  "name": "chiikawa-merge-leaderboard",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test", "dev": "wrangler dev", "db:local": "wrangler d1 migrations apply DB --local" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

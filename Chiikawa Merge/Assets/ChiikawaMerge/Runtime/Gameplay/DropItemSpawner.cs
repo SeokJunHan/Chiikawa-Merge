@@ -17,6 +17,8 @@ namespace UsagiGame
         [FormerlySerializedAs("fruitLayer")]
         [SerializeField, Tooltip("생성 공간 확인용 레이어입니다.")] private LayerMask dropItemLayer;
         [SerializeField, Tooltip("화면 비율에 맞춘 보드 경계입니다.")] private BoardLayout boardLayout;
+        [SerializeField, Min(0f), Tooltip("합체로 생긴 아이템과 겹친 주변 아이템을 중심 바깥으로 미는 세기입니다. 겹친 깊이에 곱하며, 질량이 작을수록 더 빨리 움직입니다.")]
+        private float mergePush = 2.5f;
 
         private readonly List<DropItemActor> active = new(64);
         private readonly List<DropItemActor> pendingReturns = new(16);
@@ -90,9 +92,36 @@ namespace UsagiGame
 
         public DropItemActor SpawnMerged(DropItemDefinition definition, Vector2 position, Vector2 velocity, int physicsStep)
         {
-            DropItemActor actor = Spawn(definition, ClampInsideBoard(position, definition.Radius), physicsStep, true);
+            Vector2 spawnPosition = ClampInsideBoard(position, definition.Radius);
+            DropItemActor actor = Spawn(definition, spawnPosition, physicsStep, true);
             actor.Body.linearVelocity = Vector2.ClampMagnitude(velocity, rules.MergeVelocityLimit);
+            PushOverlapping(actor, spawnPosition);
             return actor;
+        }
+
+        private void PushOverlapping(DropItemActor merged, Vector2 origin)
+        {
+            float mergedRadius = merged.Definition.Radius;
+            float speedLimit = rules.MergeVelocityLimit;
+            for (int i = 0; i < active.Count; i++)
+            {
+                DropItemActor other = active[i];
+                if (other == merged || other.Definition == null || other.IsConsumed) continue;
+
+                Rigidbody2D otherBody = other.Body;
+                Vector2 offset = (Vector2)other.transform.position - origin;
+                float distanceSqr = offset.sqrMagnitude;
+                float reach = mergedRadius + other.Definition.Radius;
+                if (distanceSqr >= reach * reach) continue;
+
+                float distance = Mathf.Sqrt(distanceSqr);
+                float depth = reach - distance;
+                Vector2 direction = distance > 0.0001f ? offset / distance : Vector2.up;
+                float impulse = depth * mergePush;
+                float maxImpulse = otherBody.mass * speedLimit;
+                if (impulse > maxImpulse) impulse = maxImpulse;
+                otherBody.AddForce(direction * impulse, ForceMode2D.Impulse);
+            }
         }
 
         public void Remove(DropItemActor actor)

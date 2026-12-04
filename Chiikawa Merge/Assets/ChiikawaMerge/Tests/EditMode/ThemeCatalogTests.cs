@@ -3,6 +3,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace UsagiGame.Tests
 {
@@ -16,13 +17,62 @@ namespace UsagiGame.Tests
             {
                 ThemePicker picker = scene.GetRootGameObjects()
                     .SelectMany(root => root.GetComponentsInChildren<ThemePicker>(true)).Single();
-                var panel = (GameObject)new SerializedObject(picker).FindProperty("panel").objectReferenceValue;
-                picker.Open();
-                Assert.That(panel.activeSelf, Is.True);
-                picker.Next();
-                picker.Previous();
-                picker.Close();
-                Assert.That(panel.activeSelf, Is.False);
+                // Preview scenes have no Game view to size their screen-space canvas.
+                var canvas = picker.GetComponentInParent<Canvas>(true);
+                canvas.renderMode = RenderMode.WorldSpace;
+                ((RectTransform)canvas.transform).sizeDelta = new Vector2(1080, 1920);
+                var pickerData = new SerializedObject(picker);
+                var catalog = Object.Instantiate((ThemeCatalog)pickerData.FindProperty("catalog").objectReferenceValue);
+                try
+                {
+                    var data = new SerializedObject(catalog);
+                    var themes = data.FindProperty("themes");
+                    themes.arraySize = 8;
+                    for (int i = 2; i < themes.arraySize; i++)
+                        themes.GetArrayElementAtIndex(i).objectReferenceValue = catalog[0];
+                    data.ApplyModifiedPropertiesWithoutUndo();
+                    pickerData.FindProperty("catalog").objectReferenceValue = catalog;
+                    pickerData.ApplyModifiedPropertiesWithoutUndo();
+
+                    picker.Open();
+                    var scroll = picker.GetComponentInChildren<ScrollRect>();
+                    var grid = scroll.content.GetComponent<GridLayoutGroup>();
+                    Assert.That(grid.cellSize.x / grid.cellSize.y, Is.EqualTo(16f / 9f).Within(.001f));
+                    foreach (string layer in new[] { "Room", "Box" })
+                        Assert.That(scroll.content.GetChild(0).Find(layer).GetComponent<Image>().preserveAspect, Is.True);
+                    Assert.That(grid.constraintCount, Is.EqualTo(2));
+                    Assert.That(scroll.content.childCount, Is.EqualTo(8));
+                    Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height));
+                    float visibleRows = (scroll.viewport.rect.height - grid.padding.top - 2 * grid.spacing.y) / grid.cellSize.y;
+                    Assert.That(visibleRows, Is.EqualTo(2.5f).Within(.001f));
+
+                    float originalWidth = grid.cellSize.x;
+                    pickerData.FindProperty("itemScale").floatValue = 1.5f;
+                    pickerData.ApplyModifiedPropertiesWithoutUndo();
+                    picker.Open();
+                    Assert.That(grid.constraint, Is.EqualTo(GridLayoutGroup.Constraint.FixedColumnCount));
+                    Assert.That(grid.constraintCount, Is.EqualTo(2));
+                    Assert.That(grid.cellSize.x, Is.GreaterThanOrEqualTo(originalWidth - .01f));
+                    Assert.That(2 * grid.cellSize.x + grid.spacing.x + grid.padding.horizontal,
+                        Is.LessThanOrEqualTo(scroll.viewport.rect.width + .01f));
+                    var first = (RectTransform)scroll.content.GetChild(0);
+                    var second = (RectTransform)scroll.content.GetChild(1);
+                    Assert.That(second.anchoredPosition.y, Is.EqualTo(first.anchoredPosition.y).Within(.01f));
+                    Assert.That(second.anchoredPosition.x, Is.GreaterThan(first.anchoredPosition.x));
+
+                    var card = scroll.content.GetChild(1);
+                    card.GetComponent<Button>().onClick.Invoke();
+                    Assert.That(card.Find("SelectionGlow").gameObject.activeSelf, Is.True);
+                    Assert.That(card.Find("LockedTint").gameObject.activeSelf, Is.EqualTo(!catalog.IsUnlocked(1)));
+                    picker.Close();
+                    Assert.That(picker.gameObject.activeSelf, Is.False);
+                    picker.Open();
+                    Assert.That(scroll.content.childCount, Is.EqualTo(8));
+                }
+                finally
+                {
+                    Object.DestroyImmediate(catalog);
+                }
             }
             finally
             {
