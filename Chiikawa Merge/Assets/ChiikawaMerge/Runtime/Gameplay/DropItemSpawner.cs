@@ -24,6 +24,7 @@ namespace UsagiGame
         private readonly List<DropItemActor> pendingReturns = new(16);
         private readonly Stack<DropItemActor> pool = new(InitialPoolSize);
         private readonly Collider2D[] overlapBuffer = new Collider2D[8];
+        private readonly Dictionary<DropItemDefinition, Vector2> colliderExtentsX = new(16);
         private readonly System.Random random = new();
         private ContactFilter2D spawnFilter;
         private MergeResolver mergeResolver;
@@ -33,7 +34,13 @@ namespace UsagiGame
         public GameRuleConfig Rules => rules;
         public DropItemDefinition Current { get; private set; }
         public DropItemDefinition Next { get; private set; }
+        /// <summary>
+        /// 진행 중인 게임에 고정된 드롭 아이템 배율입니다. 새 게임은 규칙 값을, 이어하기는 저장 값을 사용합니다.
+        /// </summary>
+        public float ItemScale { get; private set; } = 1f;
         public event Action<DropItemDefinition, DropItemDefinition> QueueChanged;
+
+        public float GetRadius(DropItemDefinition definition) => definition.Radius * ItemScale;
 
         public bool Initialize(MergeResolver resolver)
         {
@@ -57,6 +64,7 @@ namespace UsagiGame
             spawnFilter = new ContactFilter2D { useTriggers = false };
             spawnFilter.SetLayerMask(dropItemLayer);
             PrewarmPool();
+            SetItemScale(rules.DropItemScale);
             ResetQueue();
             return true;
         }
@@ -68,10 +76,31 @@ namespace UsagiGame
             QueueChanged?.Invoke(Current, Next);
         }
 
+        /// <summary>
+        /// 생성될 액터 충돌체의 로컬 X 범위(x = 왼쪽 끝, y = 오른쪽 끝)입니다.
+        /// </summary>
+        public Vector2 GetColliderExtentsX(DropItemDefinition definition)
+        {
+            if (!colliderExtentsX.TryGetValue(definition, out Vector2 extents))
+            {
+                extents = dropItemPrefab.GetColliderExtentsX(definition, ItemScale);
+                colliderExtentsX.Add(definition, extents);
+            }
+            return extents;
+        }
+
+        private void SetItemScale(float scale)
+        {
+            scale = scale > 0f ? scale : 1f;
+            if (Mathf.Approximately(scale, ItemScale)) return;
+            ItemScale = scale;
+            colliderExtentsX.Clear();
+        }
+
         public bool CanSpawnAt(float x)
         {
             if (Current == null) return false;
-            int count = Physics2D.OverlapCircle(new Vector2(x, boardLayout.AimY), Current.Radius, spawnFilter, overlapBuffer);
+            int count = Physics2D.OverlapCircle(new Vector2(x, boardLayout.AimY), GetRadius(Current), spawnFilter, overlapBuffer);
             for (int i = 0; i < count; i++)
             {
                 Rigidbody2D body = overlapBuffer[i].attachedRigidbody;
@@ -92,7 +121,7 @@ namespace UsagiGame
 
         public DropItemActor SpawnMerged(DropItemDefinition definition, Vector2 position, Vector2 velocity, int physicsStep)
         {
-            Vector2 spawnPosition = ClampInsideBoard(position, definition.Radius);
+            Vector2 spawnPosition = ClampInsideBoard(position, definition);
             DropItemActor actor = Spawn(definition, spawnPosition, physicsStep, true);
             actor.Body.linearVelocity = Vector2.ClampMagnitude(velocity, rules.MergeVelocityLimit);
             PushOverlapping(actor, spawnPosition);
@@ -101,7 +130,7 @@ namespace UsagiGame
 
         private void PushOverlapping(DropItemActor merged, Vector2 origin)
         {
-            float mergedRadius = merged.Definition.Radius;
+            float mergedRadius = merged.Radius;
             float speedLimit = rules.MergeVelocityLimit;
             for (int i = 0; i < active.Count; i++)
             {
@@ -111,7 +140,7 @@ namespace UsagiGame
                 Rigidbody2D otherBody = other.Body;
                 Vector2 offset = (Vector2)other.transform.position - origin;
                 float distanceSqr = offset.sqrMagnitude;
-                float reach = mergedRadius + other.Definition.Radius;
+                float reach = mergedRadius + other.Radius;
                 if (distanceSqr >= reach * reach) continue;
 
                 float distance = Mathf.Sqrt(distanceSqr);
@@ -131,19 +160,25 @@ namespace UsagiGame
             pendingReturns.Add(actor);
         }
 
-        public void Clear()
+        /// <summary>
+        /// 보드를 비우고 새 게임을 준비합니다. 현재 규칙의 드롭 아이템 배율이 이 게임에 고정됩니다.
+        /// </summary>
+        public void Clear() => Clear(rules.DropItemScale);
+
+        private void Clear(float itemScale)
         {
             FlushPoolReturns();
             for (int i = active.Count - 1; i >= 0; i--)
                 if (active[i] != null) ReturnToPool(active[i]);
             active.Clear();
             nextId = 1;
+            SetItemScale(itemScale);
             ResetQueue();
         }
 
         public bool Restore(GameSaveData data, int physicsStep)
         {
-            Clear();
+            Clear(data.ResolvedDropItemScale);
             Current = rules.GetByStage(data.CurrentStage);
             Next = rules.GetByStage(data.NextStage);
             if (Current == null || Next == null) return false;
@@ -175,7 +210,7 @@ namespace UsagiGame
         {
             DropItemActor actor = pool.Count > 0 ? pool.Pop() : CreatePooledActor();
             actor.transform.SetPositionAndRotation(position, Quaternion.identity);
-            actor.Initialize(nextId++, definition, mergeResolver, physicsStep, merged);
+            actor.Initialize(nextId++, definition, ItemScale, mergeResolver, physicsStep, merged);
             actor.gameObject.SetActive(true);
             active.Add(actor);
             return actor;
@@ -210,9 +245,11 @@ namespace UsagiGame
             return actor;
         }
 
-        private Vector2 ClampInsideBoard(Vector2 position, float radius)
+        private Vector2 ClampInsideBoard(Vector2 position, DropItemDefinition definition)
         {
-            return new Vector2(Mathf.Clamp(position.x, boardLayout.Left + radius, boardLayout.Right - radius), Mathf.Max(boardLayout.Bottom + radius, position.y));
+            Vector2 extents = GetColliderExtentsX(definition);
+            float x = Mathf.Clamp(position.x, boardLayout.Left - extents.x, boardLayout.Right - extents.y);
+            return new Vector2(x, Mathf.Max(boardLayout.Bottom + GetRadius(definition), position.y));
         }
     }
 }

@@ -34,9 +34,9 @@ namespace UsagiGame
                 DropItemActor dropItem = dropItems[i];
                 if (dropItem == null || dropItem.IsConsumed || !dropItem.HasSettled) continue;
 
-                bool escaped = dropItem.transform.position.x < boardLayout.Left - dropItem.Definition.Radius ||
-                               dropItem.transform.position.x > boardLayout.Right + dropItem.Definition.Radius ||
-                               dropItem.transform.position.y < boardLayout.Bottom - dropItem.Definition.Radius * 2f;
+                bool escaped = dropItem.transform.position.x < boardLayout.Left - dropItem.Radius ||
+                               dropItem.transform.position.x > boardLayout.Right + dropItem.Radius ||
+                               dropItem.transform.position.y < boardLayout.Bottom - dropItem.Radius * 2f;
                 if (escaped) { Overflowed?.Invoke(); return; }
 
                 if (dropItem.Collider.bounds.max.y <= boardLayout.DangerY)

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -19,9 +18,7 @@ namespace UsagiGame
         private bool tracking;
         private int pointerId;
         private float aimX;
-        private readonly List<Vector2> shapePoints = new(64);
-        private float colliderMinX;
-        private float colliderMaxX;
+        private Vector2 colliderExtentsX;
         private float nextDropTime;
         private DropItemActor previousDrop;
         private int previousDropId;
@@ -61,7 +58,7 @@ namespace UsagiGame
             {
                 bool stillFalling = previousDrop.Id == previousDropId && !previousDrop.IsConsumed
                     && previousDrop.isActiveAndEnabled && !previousDrop.HasSettled
-                    && previousDrop.Collider.bounds.max.y >= boardLayout.AimY - spawner.Current.Radius;
+                    && previousDrop.Collider.bounds.max.y >= boardLayout.AimY - spawner.GetRadius(spawner.Current);
                 if (stillFalling || Time.unscaledTime < nextDropTime) return;
                 previousDrop = null;
                 ShowAim(true);
@@ -103,20 +100,50 @@ namespace UsagiGame
         private void SetAim(Vector2 screenPosition)
         {
             Vector3 world = worldCamera.ScreenToWorldPoint(new Vector3(screenPosition.x, screenPosition.y, -worldCamera.transform.position.z));
-            // Leave room for contact generation on both the item and the wall.
-            float clearance = 2f * Physics2D.defaultContactOffset;
-            aimX = Mathf.Clamp(world.x, boardLayout.Left - colliderMinX + clearance,
-                boardLayout.Right - colliderMaxX - clearance);
-            preview.transform.position = new Vector3(aimX, boardLayout.AimY, 0f);
+            aimX = world.x;
+            PlaceAim();
         }
 
-        private void LateUpdate()
+        // Re-applied every frame so the preview and aim line follow board changes on resize.
+        private void PlaceAim()
         {
-            if (!running || !aimLine.enabled) return;
+            // Leave room for contact generation on both the item and the wall.
+            float clearance = 2f * Physics2D.defaultContactOffset;
+            aimX = Mathf.Clamp(aimX, boardLayout.Left - colliderExtentsX.x + clearance,
+                boardLayout.Right - colliderExtentsX.y - clearance);
+            preview.transform.position = new Vector3(aimX, boardLayout.AimY, 0f);
+            if (!aimLine.enabled) return;
+            FitAimLineLength(boardLayout.AimY - boardLayout.Bottom);
             Vector3 position = aimLine.transform.position;
             position.x += aimX - aimLine.bounds.center.x;
             position.y += boardLayout.AimY - aimLine.bounds.max.y;
             aimLine.transform.position = position;
+        }
+
+        // Stretches only the Y axis so the authored line width is preserved.
+        private void FitAimLineLength(float worldLength)
+        {
+            if (aimLine.sprite == null || worldLength <= 0f) return;
+            Transform target = aimLine.transform;
+            float lossyY = target.lossyScale.y;
+            if (Mathf.Abs(lossyY) < .0001f) return;
+            if (aimLine.drawMode != SpriteDrawMode.Simple)
+            {
+                float height = worldLength / lossyY;
+                if (!Mathf.Approximately(aimLine.size.y, height)) aimLine.size = new Vector2(aimLine.size.x, height);
+                return;
+            }
+            float ratio = worldLength / (aimLine.sprite.bounds.size.y * lossyY);
+            if (Mathf.Approximately(ratio, 1f)) return;
+            Vector3 scale = target.localScale;
+            scale.y *= ratio;
+            target.localScale = scale;
+        }
+
+        private void LateUpdate()
+        {
+            if (!running || !preview.enabled) return;
+            PlaceAim();
         }
 
         private void RefreshPreview()
@@ -124,27 +151,9 @@ namespace UsagiGame
             DropItemDefinition dropItem = spawner.Current;
             if (dropItem == null) return;
             preview.sprite = dropItem.Sprite;
-            float scale = dropItem.Radius * 2f / Mathf.Max(dropItem.Sprite.bounds.size.x, dropItem.Sprite.bounds.size.y);
-            preview.transform.localScale = Vector3.one * scale;
-            colliderMinX = -dropItem.Radius;
-            colliderMaxX = dropItem.Radius;
-            int paths = dropItem.Sprite.GetPhysicsShapeCount();
-            if (paths > 0)
-            {
-                colliderMinX = float.PositiveInfinity;
-                colliderMaxX = float.NegativeInfinity;
-                for (int path = 0; path < paths; path++)
-                {
-                    shapePoints.Clear();
-                    dropItem.Sprite.GetPhysicsShape(path, shapePoints);
-                    foreach (Vector2 point in shapePoints)
-                    {
-                        colliderMinX = Mathf.Min(colliderMinX, point.x * scale);
-                        colliderMaxX = Mathf.Max(colliderMaxX, point.x * scale);
-                    }
-                }
-            }
-            SetAim(worldCamera.WorldToScreenPoint(new Vector3(aimX, boardLayout.AimY)));
+            preview.transform.localScale = Vector3.one * DropItemActor.GetVisualScale(dropItem, spawner.ItemScale);
+            colliderExtentsX = spawner.GetColliderExtentsX(dropItem);
+            PlaceAim();
         }
     }
 }

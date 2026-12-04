@@ -20,7 +20,7 @@ namespace UsagiGame
         {
             get
             {
-                string id = PlayerPrefs.GetString(SelectionKey);
+                string id = BrowserPrefs.GetString(SelectionKey);
                 int index = Array.FindIndex(themes, theme => theme != null && theme.Id == id);
                 return index >= 0 && IsUnlocked(index) ? index : 0;
             }
@@ -29,8 +29,8 @@ namespace UsagiGame
         public bool Select(int index)
         {
             if (index < 0 || index >= Count || themes[index] == null || !IsUnlocked(index)) return false;
-            PlayerPrefs.SetString(SelectionKey, themes[index].Id);
-            PlayerPrefs.Save();
+            BrowserPrefs.SetString(SelectionKey, themes[index].Id);
+            BrowserPrefs.Save();
             return true;
         }
     }

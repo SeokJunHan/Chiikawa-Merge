@@ -11,6 +11,9 @@ namespace UsagiGame
         [field: SerializeField, Tooltip("단계 오름차순 드롭 아이템 정의입니다.")]
         public DropItemDefinition[] DropItems { get; private set; } = Array.Empty<DropItemDefinition>();
 
+        [field: SerializeField, Range(.5f, 2f), Tooltip("드롭 아이템 전체 크기 배율입니다(1 = 정의된 반지름 그대로). 새로 시작하는 게임에만 적용되며, 이어하기는 저장 당시 배율을 유지합니다.")]
+        public float DropItemScale { get; private set; } = 1f;
+
         [field: SerializeField, Min(1f), Tooltip("상자 안쪽 너비입니다.")]
         public float BoardWidth { get; private set; } = 8f;
 

@@ -150,6 +150,7 @@ namespace UsagiGame
                 Score = Score,
                 CurrentStage = spawner.Current.Stage,
                 NextStage = spawner.Next.Stage,
+                DropItemScale = spawner.ItemScale,
                 DropItems = dropItems
             });
         }

@@ -193,6 +193,7 @@ namespace UsagiGame.Editor
             SetObject(boardLayout, "cameraBackground", background);
             SetObject(boardLayout, "leftWall", leftWall); SetObject(boardLayout, "rightWall", rightWall);
             SetObject(boardLayout, "dangerLine", danger);
+            SetObject(framing, "boardLayout", boardLayout);
             SetObject(spawner, "rules", rules); SetObject(spawner, "dropItemPrefab", prefab); SetObject(spawner, "dropItemRoot", dropItemRoot); SetInt(spawner, "dropItemLayer", -1); SetObject(spawner, "boardLayout", boardLayout);
             SetObject(resolver, "rules", rules); SetObject(resolver, "spawner", spawner);
             SetObject(overflow, "rules", rules); SetObject(overflow, "spawner", spawner); SetObject(overflow, "boardLayout", boardLayout);

@@ -28,7 +28,7 @@ namespace UsagiGame
             if (!score || !best || !next || !pause || !evolution) return;
             Vector2 area = ((RectTransform)transform).rect.size;
             if (area.x <= 0f || area.y <= 0f) return;
-            if (area.x >= area.y * 1.2f)
+            // if (area.x >= area.y * 1.2f)
             {
                 float unit = Mathf.Min(area.x * .205f, area.y * .34f);
                 Place(score, .15f, .72f, unit);
@@ -37,15 +37,15 @@ namespace UsagiGame
                 Place(evolution, .85f, .28f, unit * 1.04f);
                 Place(pause, .96f, .94f, unit * .28f);
             }
-            else
-            {
-                float unit = Mathf.Min(area.x * .24f, area.y * .13f);
-                Place(score, .16f, .92f, unit);
-                Place(best, .46f, .92f, unit * 1.18f);
-                Place(next, .73f, .92f, unit);
-                Place(pause, .94f, .92f, unit * .50f);
-                Place(evolution, .84f, .084f, Mathf.Min(area.x * .27f, area.y * .145f));
-            }
+            // else
+            // {
+            //     float unit = Mathf.Min(area.x * .24f, area.y * .13f);
+            //     Place(score, .16f, .92f, unit);
+            //     Place(best, .46f, .92f, unit * 1.18f);
+            //     Place(next, .73f, .92f, unit);
+            //     Place(pause, .94f, .92f, unit * .50f);
+            //     Place(evolution, .84f, .084f, Mathf.Min(area.x * .27f, area.y * .145f));
+            // }
         }
 
         // Scale the entire group, preserving the dial and icon settings inside it.

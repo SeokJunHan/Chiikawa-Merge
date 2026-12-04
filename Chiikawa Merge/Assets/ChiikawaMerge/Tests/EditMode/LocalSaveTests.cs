@@ -49,6 +49,16 @@ namespace UsagiGame.Tests
             Assert.That(LocalSave.TryLoadCurrentGame(out GameSaveData data), Is.True);
             Assert.That(data.DropItems, Has.Length.EqualTo(1));
             Assert.That(data.DropItems[0].Stage, Is.EqualTo(4));
+            Assert.That(data.ResolvedDropItemScale, Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void CurrentGame_KeepsDropItemScale()
+        {
+            LocalSave.SaveCurrentGame(new GameSaveData { CurrentStage = 1, NextStage = 2, DropItemScale = 1.25f });
+
+            Assert.That(LocalSave.TryLoadCurrentGame(out GameSaveData data), Is.True);
+            Assert.That(data.ResolvedDropItemScale, Is.EqualTo(1.25f));
         }
 
         [Test]

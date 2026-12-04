@@ -14,7 +14,7 @@ namespace UsagiGame
 
         private static bool resumeRequested;
 
-        public static int HighScore => PlayerPrefs.GetInt(HighScoreKey, 0);
+        public static int HighScore => BrowserPrefs.GetInt(HighScoreKey, 0);
         public static bool BgmEnabled { get => GetBool(BgmKey); set => SetBool(BgmKey, value); }
         public static bool SfxEnabled { get => GetBool(SfxKey); set => SetBool(SfxKey, value); }
 
@@ -22,29 +22,29 @@ namespace UsagiGame
         {
             get
             {
-                string id = PlayerPrefs.GetString(BgmTrackKey, SoundCatalog.DefaultBgmId);
+                string id = BrowserPrefs.GetString(BgmTrackKey, SoundCatalog.DefaultBgmId);
                 return string.IsNullOrEmpty(id) ? SoundCatalog.DefaultBgmId : id;
             }
-            set => PlayerPrefs.SetString(BgmTrackKey, string.IsNullOrEmpty(value) ? SoundCatalog.DefaultBgmId : value);
+            set => BrowserPrefs.SetString(BgmTrackKey, string.IsNullOrEmpty(value) ? SoundCatalog.DefaultBgmId : value);
         }
         public static bool VibrationEnabled { get => GetBool(VibrationKey); set => SetBool(VibrationKey, value); }
-        public static bool HasCurrentGame => PlayerPrefs.HasKey(CurrentGameKey);
+        public static bool HasCurrentGame => BrowserPrefs.HasKey(CurrentGameKey);
 
         public static bool TrySetHighScore(int score)
         {
             if (score <= HighScore) return false;
-            PlayerPrefs.SetInt(HighScoreKey, score);
-            PlayerPrefs.Save();
+            BrowserPrefs.SetInt(HighScoreKey, score);
+            BrowserPrefs.Save();
             return true;
         }
 
-        public static void SaveSettings() => PlayerPrefs.Save();
+        public static void SaveSettings() => BrowserPrefs.Save();
 
         public static void SaveCurrentGame(GameSaveData data)
         {
             if (data == null) return;
-            PlayerPrefs.SetString(CurrentGameKey, JsonUtility.ToJson(data));
-            PlayerPrefs.Save();
+            BrowserPrefs.SetString(CurrentGameKey, JsonUtility.ToJson(data));
+            BrowserPrefs.Save();
         }
 
         public static bool TryLoadCurrentGame(out GameSaveData data)
@@ -54,7 +54,7 @@ namespace UsagiGame
 
             try
             {
-                string json = PlayerPrefs.GetString(CurrentGameKey);
+                string json = BrowserPrefs.GetString(CurrentGameKey);
                 // Older saves used this key for the board contents.
                 data = JsonUtility.FromJson<GameSaveData>(json.Replace("\"Fruits\":", "\"DropItems\":"));
                 return data != null && data.DropItems != null && data.CurrentStage > 0 && data.NextStage > 0;
@@ -69,8 +69,8 @@ namespace UsagiGame
         public static void DeleteCurrentGame()
         {
             resumeRequested = false;
-            PlayerPrefs.DeleteKey(CurrentGameKey);
-            PlayerPrefs.Save();
+            BrowserPrefs.Delete(CurrentGameKey);
+            BrowserPrefs.Save();
         }
 
         public static void RequestResume() => resumeRequested = true;
@@ -82,8 +82,8 @@ namespace UsagiGame
             return requested;
         }
 
-        private static bool GetBool(string key) => PlayerPrefs.GetInt(key, 1) != 0;
-        private static void SetBool(string key, bool value) => PlayerPrefs.SetInt(key, value ? 1 : 0);
+        private static bool GetBool(string key) => BrowserPrefs.GetInt(key, 1) != 0;
+        private static void SetBool(string key, bool value) => BrowserPrefs.SetInt(key, value ? 1 : 0);
     }
 
     [Serializable]
@@ -92,7 +92,11 @@ namespace UsagiGame
         public int Score;
         public int CurrentStage;
         public int NextStage;
+        // Saves written before this field existed read back as 0, which means the original scale of 1.
+        public float DropItemScale;
         public DropItemSaveData[] DropItems = Array.Empty<DropItemSaveData>();
+
+        public float ResolvedDropItemScale => DropItemScale > 0f ? DropItemScale : 1f;
     }
 
     [Serializable]

@@ -15,8 +15,8 @@ namespace UsagiGame
     internal static class RankingClient
     {
         private static string Key(string suffix) => "usagi.ranking." + RankingSettings.Url + "." + suffix;
-        internal static string Nickname => PlayerPrefs.GetString(Key("nickname"));
-        internal static bool Registered => PlayerPrefs.HasKey(Key("token"));
+        internal static string Nickname => BrowserPrefs.GetString(Key("nickname"), "");
+        internal static bool Registered => BrowserPrefs.HasKey(Key("token"));
 
         internal static async Task SaveName(string name)
         {
@@ -25,28 +25,28 @@ namespace UsagiGame
             var json = await Request(create ? "POST" : "PATCH", create ? "/players" : "/me",
                 JsonUtility.ToJson(new NameBody { nickname = name.Trim() }));
             var player = JsonUtility.FromJson<PlayerReply>(json);
-            if (create) PlayerPrefs.SetString(tokenKey, player.token);
-            PlayerPrefs.SetString(nameKey, player.nickname);
-            PlayerPrefs.Save();
+            if (create) BrowserPrefs.SetString(tokenKey, player.token);
+            BrowserPrefs.SetString(nameKey, player.nickname);
+            BrowserPrefs.Save();
         }
 
         internal static void RememberScore(int score)
         {
             string key = Key("pending");
-            PlayerPrefs.SetInt(key, Mathf.Max(score, PlayerPrefs.GetInt(key, -1)));
-            PlayerPrefs.Save();
+            BrowserPrefs.SetInt(key, Mathf.Max(score, BrowserPrefs.GetInt(key, -1)));
+            BrowserPrefs.Save();
         }
 
         internal static async Task FlushScore()
         {
             string key = Key("pending");
-            if (!PlayerPrefs.HasKey(key)) return;
-            int score = PlayerPrefs.GetInt(key);
+            if (!BrowserPrefs.HasKey(key)) return;
+            int score = BrowserPrefs.GetInt(key, -1);
             await Request("POST", "/scores", JsonUtility.ToJson(new ScoreBody { score = score }));
-            if (PlayerPrefs.GetInt(key, -1) == score)
+            if (BrowserPrefs.GetInt(key, -1) == score)
             {
-                PlayerPrefs.DeleteKey(key);
-                PlayerPrefs.Save();
+                BrowserPrefs.Delete(key);
+                BrowserPrefs.Save();
             }
         }
 
@@ -70,7 +70,8 @@ namespace UsagiGame
                 req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body));
                 req.SetRequestHeader("Content-Type", "application/json");
             }
-            if (Registered) req.SetRequestHeader("Authorization", "Bearer " + PlayerPrefs.GetString(Key("token")));
+            string token = BrowserPrefs.GetString(Key("token"));
+            if (token != null) req.SetRequestHeader("Authorization", "Bearer " + token);
             var op = req.SendWebRequest();
             while (!op.isDone) await Awaitable.NextFrameAsync();
             if (req.result != UnityWebRequest.Result.Success)
