@@ -1,16 +1,10 @@
 fileFormatVersion: 2
-guid: 3689bd6ec65106240bf0a8a90a1bde98
+guid: 0d450a40677a8644f9a1089f9c6c14b7
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -9010938690528703466
-    second: FlowerCrownUsagi_0
-  - first:
-      213: 6914492145307716218
-    second: FlowerCrownUsagi_1
-  - first:
-      213: 2062607702242588758
-    second: FlowerCrownUsagi_2
+      213: -3544761803770581577
+    second: RamenShopDraftV3_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -52,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -145,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FlowerCrownUsagi_0
+      name: RamenShopDraftV3_0
       rect:
         serializedVersion: 2
-        x: 379
-        y: 58
-        width: 1542
-        height: 2247
+        x: 0
+        y: 0
+        width: 1672
+        height: 941
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,52 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 61c8632c007b2f280800000000000000
-      internalID: -9010938690528703466
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FlowerCrownUsagi_1
-      rect:
-        serializedVersion: 2
-        x: 1889
-        y: 493
-        width: 40
-        height: 93
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a7a8b4bb8f535ff50800000000000000
-      internalID: 6914492145307716218
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: FlowerCrownUsagi_2
-      rect:
-        serializedVersion: 2
-        x: 1943
-        y: 501
-        width: 42
-        height: 87
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 658772be6cadf9c10800000000000000
-      internalID: 2062607702242588758
+      spriteID: 7bda1e0abe97ecec0800000000000000
+      internalID: -3544761803770581577
       vertices: []
       indices: 
       edges: []
@@ -214,7 +164,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -224,9 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      FlowerCrownUsagi_0: -9010938690528703466
-      FlowerCrownUsagi_1: 6914492145307716218
-      FlowerCrownUsagi_2: 2062607702242588758
+      RamenShopDraftV3_0: -3544761803770581577
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: a38d995b10b301744a6495c9ac15f3ab
+guid: df0ebe8caab65f74ba43478c18da1567
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2811546135034892610
-    second: usagi_background_0
+      213: -4976598751267610005
+    second: RamenNoodleBoxDraft_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -75,7 +75,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 2
+    textureCompression: 1
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: usagi_background_0
+      name: RamenNoodleBoxDraft_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 941
-        height: 1672
+        width: 1254
+        height: 1254
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ebe6f97bfa16bf8d0800000000000000
-      internalID: -2811546135034892610
+      spriteID: b62aa098dc19feab0800000000000000
+      internalID: -4976598751267610005
       vertices: []
       indices: 
       edges: []
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      usagi_background_0: -2811546135034892610
+      RamenNoodleBoxDraft_0: -4976598751267610005
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

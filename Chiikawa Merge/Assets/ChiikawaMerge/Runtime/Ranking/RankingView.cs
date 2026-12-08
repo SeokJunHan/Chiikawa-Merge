@@ -53,6 +53,7 @@ namespace UsagiGame
             nicknameLabel = label;
             label.text = RankingClient.Registered ? RankingClient.Nickname : "닉네임";
             if (!RankingClient.Registered) EditName();
+            else _ = RankingClient.StartSession();
         }
 
         public static RankingView AttachResult(RectTransform panel)
