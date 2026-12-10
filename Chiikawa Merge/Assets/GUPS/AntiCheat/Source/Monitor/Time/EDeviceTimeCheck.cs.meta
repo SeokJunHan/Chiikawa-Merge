@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 3b7e4c91d2a84f05b6c1e9d7a4f28c63
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2027.1.0
+  assetPath: Assets/GUPS/AntiCheat/Source/Monitor/Time/EDeviceTimeCheck.cs
+  uploadId: 1059242

@@ -1,0 +1,18 @@
+fileFormatVersion: 2
+guid: 19b2c3d45e6f708192a3b4c5d6e7f801
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences: []
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 300626
+  packageName: Anti Cheat Pro | Keep hackers & cheaters away | v2026
+  packageVersion: 2027.1.0
+  assetPath: Assets/GUPS/AntiCheat/Source/Monitor/Desktop/Store/EpicManifestLocations.cs
+  uploadId: 1059242

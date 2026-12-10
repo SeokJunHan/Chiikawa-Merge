@@ -17,7 +17,7 @@ namespace UsagiGame
         [SerializeField, Min(0f), Tooltip("드롭 시작 위치 위로 화면에 반드시 남길 월드 여백입니다. 대기 아이템 최대 반지름보다 커야 잘리지 않습니다.")]
         private float topPadding = .8f;
         [SerializeField, Min(.05f), Tooltip("벽과 바닥 두께입니다.")] private float thickness = .35f;
-        [SerializeField, Tooltip("상자 이미지 윗변에서 벽 윗끝까지 안쪽으로 내릴 월드 거리입니다. 음수면 상자 위로 올라갑니다.")]
+        [SerializeField, Tooltip("상자 이미지 윗변에서 드롭 기준면까지 안쪽으로 내릴 월드 거리입니다. 벽 윗변은 위험선 높이에 맞춥니다. 음수면 상자 위로 올라갑니다.")]
         private float topMargin;
         [SerializeField, Tooltip("상자 이미지 아랫변에서 바닥 중심까지 안쪽으로 올릴 월드 거리입니다. 음수면 상자 아래로 내려갑니다.")]
         private float bottomMargin;
@@ -95,8 +95,9 @@ namespace UsagiGame
             DangerY = AimY - dangerLineVerticalOffset;
 
             float width = Mathf.Max(1f, Right - Left);
-            float wallCenterY = (floorY + topY) * .5f;
-            float wallHeight = Mathf.Max(thickness, topY - floorY);
+            float wallTopY = DangerY;
+            float wallCenterY = (floorY + wallTopY) * .5f;
+            float wallHeight = Mathf.Max(thickness, wallTopY - floorY);
             // SetTransform(floor, floorCollider, new Vector2(centerX, bounds.min.y), new Vector2(backgroundWidth, thickness));
             // SetTransform(leftWall, leftWallCollider, new Vector2(bounds.min.x, bounds.center.y), new Vector2(thickness, bounds.size.y));
             // SetTransform(rightWall, rightWallCollider, new Vector2(bounds.max.x, bounds.center.y), new Vector2(thickness, bounds.size.y));

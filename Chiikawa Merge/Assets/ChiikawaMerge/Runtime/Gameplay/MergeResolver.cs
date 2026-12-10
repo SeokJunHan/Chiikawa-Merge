@@ -29,6 +29,7 @@ namespace UsagiGame
         private readonly List<Pair> candidates = new(64);
         private readonly HashSet<long> candidateKeys = new();
         private readonly HashSet<int> consumedIds = new();
+        private bool resolving = true;
 
         public GameRuleConfig Rules => rules;
         public int PhysicsStep { get; private set; }
@@ -42,17 +43,33 @@ namespace UsagiGame
             if (candidateKeys.Add(pair.Key)) candidates.Add(pair);
         }
 
+        public void SetResolving(bool value)
+        {
+            resolving = value;
+            if (value) return;
+            candidates.Clear();
+            candidateKeys.Clear();
+        }
+
         public void ResetResolver()
         {
             candidates.Clear();
             candidateKeys.Clear();
             consumedIds.Clear();
             PhysicsStep = 0;
+            resolving = true;
         }
 
         private void FixedUpdate()
         {
             PhysicsStep++;
+            if (!resolving)
+            {
+                candidates.Clear();
+                candidateKeys.Clear();
+                return;
+            }
+
             if (candidates.Count == 0) return;
 
             candidates.Sort();
@@ -79,7 +96,7 @@ namespace UsagiGame
             Vector2 position = (a.transform.position + b.transform.position) * 0.5f;
             Vector2 velocity = (a.Body.linearVelocity + b.Body.linearVelocity) * 0.5f;
             int stage = a.Definition.Stage;
-            ScoreAwarded?.Invoke(a.Definition.MergeScore);
+            ScoreAwarded?.Invoke(a.Definition.VerifiedMergeScore);
             SoundManager.PlayMerge();
 
             spawner.Remove(a);

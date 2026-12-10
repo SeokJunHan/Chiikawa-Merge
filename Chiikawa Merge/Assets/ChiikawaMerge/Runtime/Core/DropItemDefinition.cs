@@ -1,3 +1,4 @@
+using GUPS.AntiCheat.Protected;
 using UnityEngine;
 
 namespace UsagiGame
@@ -22,6 +23,10 @@ namespace UsagiGame
 
         [field: SerializeField, Min(0), Tooltip("이 단계 두 개가 합쳐질 때 획득하는 점수입니다.")]
         public int MergeScore { get; private set; }
+
+        private ProtectedInt32 mergeReward;
+        internal int VerifiedMergeScore => mergeReward.CheckIntegrity() ? mergeReward.Value : -1;
+        private void OnEnable() => mergeReward = MergeScore;
 
         [field: SerializeField, Min(0), Tooltip("직접 드롭 추첨 가중치입니다. 0이면 드롭되지 않습니다.")]
         public int DropWeight { get; private set; }

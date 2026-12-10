@@ -17,11 +17,10 @@ namespace UsagiGame
         [FormerlySerializedAs("fruitLayer")]
         [SerializeField, Tooltip("생성 공간 확인용 레이어입니다.")] private LayerMask dropItemLayer;
         [SerializeField, Tooltip("화면 비율에 맞춘 보드 경계입니다.")] private BoardLayout boardLayout;
-        [SerializeField, Min(0f), Tooltip("합체로 생긴 아이템과 겹친 주변 아이템을 중심 바깥으로 미는 세기입니다. 겹친 깊이에 곱하며, 질량이 작을수록 더 빨리 움직입니다.")]
-        private float mergePush = 2.5f;
 
         private readonly List<DropItemActor> active = new(64);
         private readonly List<DropItemActor> pendingReturns = new(16);
+        private readonly List<DropItemActor> mergeOverlaps = new(8);
         private readonly Stack<DropItemActor> pool = new(InitialPoolSize);
         private readonly List<Collider2D> overlapBuffer = new(8);
         private readonly Dictionary<DropItemDefinition, Vector2> colliderExtentsX = new(16);
@@ -31,6 +30,10 @@ namespace UsagiGame
         private int nextId = 1;
 
         public IReadOnlyList<DropItemActor> Active => active;
+        /// <summary>
+        /// 플레이어가 마지막으로 놓은 드롭 아이템입니다. 합체나 제거로 사라지면 null입니다.
+        /// </summary>
+        public DropItemActor LastDropped { get; private set; }
         public GameRuleConfig Rules => rules;
         public DropItemDefinition Current { get; private set; }
         public DropItemDefinition Next { get; private set; }
@@ -113,6 +116,7 @@ namespace UsagiGame
         {
             if (!CanSpawnAt(x)) return null;
             DropItemActor actor = Spawn(Current, new Vector2(x, boardLayout.AimY), physicsStep, false);
+            LastDropped = actor;
             Current = Next;
             Next = rules.PickDrop(random);
             QueueChanged?.Invoke(Current, Next);
@@ -124,40 +128,81 @@ namespace UsagiGame
             Vector2 spawnPosition = ClampInsideBoard(position, definition);
             DropItemActor actor = Spawn(definition, spawnPosition, physicsStep, true);
             actor.Body.linearVelocity = Vector2.ClampMagnitude(velocity, rules.MergeVelocityLimit);
-            PushOverlapping(actor, spawnPosition);
+            PushOverlapping(actor);
             return actor;
         }
 
-        private void PushOverlapping(DropItemActor merged, Vector2 origin)
+        private void PushOverlapping(DropItemActor merged)
         {
-            float mergedRadius = merged.Radius;
-            float speedLimit = rules.MergeVelocityLimit;
-            for (int i = 0; i < active.Count; i++)
+            Physics2D.SyncTransforms();
+            // Capture the spawn contacts before either body moves.
+            foreach (var other in active)
             {
-                DropItemActor other = active[i];
-                if (other == merged || other.Definition == null || other.IsConsumed) continue;
-
-                Rigidbody2D otherBody = other.Body;
-                Vector2 offset = (Vector2)other.transform.position - origin;
-                float distanceSqr = offset.sqrMagnitude;
-                float reach = mergedRadius + other.Radius;
-                if (distanceSqr >= reach * reach) continue;
-
-                float distance = Mathf.Sqrt(distanceSqr);
-                float depth = reach - distance;
-                Vector2 direction = distance > 0.0001f ? offset / distance : Vector2.up;
-                float impulse = depth * mergePush;
-                float maxImpulse = otherBody.mass * speedLimit;
-                if (impulse > maxImpulse) impulse = maxImpulse;
-                otherBody.AddForce(direction * impulse, ForceMode2D.Impulse);
+                if (other.Radius != merged.Radius && Interpenetrates(merged, other))
+                    mergeOverlaps.Add(other);
             }
+
+            foreach (var other in mergeOverlaps)
+                if (Interpenetrates(merged, other)) SeparateHorizontally(merged, other);
+            mergeOverlaps.Clear();
+        }
+
+        private static bool Interpenetrates(DropItemActor a, DropItemActor b)
+        {
+            if (!a.Collider.bounds.Intersects(b.Collider.bounds)) return false;
+            var contact = a.Collider.Distance(b.Collider);
+            // Leave contacts within the two collider skins to the normal physics step.
+            return contact.isValid && contact.distance < -2f * Physics2D.defaultContactOffset;
+        }
+
+        private void SeparateHorizontally(DropItemActor a, DropItemActor b)
+        {
+            bool aOnLeft = a.Body.position.x < b.Body.position.x ||
+                (a.Body.position.x == b.Body.position.x && a.Id < b.Id);
+            var left = aOnLeft ? a : b;
+            var right = aOnLeft ? b : a;
+            var leftBounds = left.Collider.bounds;
+            var rightBounds = right.Collider.bounds;
+            float leftRoom = Mathf.Max(0f, leftBounds.min.x - boardLayout.Left);
+            float rightRoom = Mathf.Max(0f, boardLayout.Right - rightBounds.max.x);
+            float high = Mathf.Min(leftBounds.max.x - rightBounds.min.x + 2f * Physics2D.defaultContactOffset, leftRoom + rightRoom);
+            if (high < 0.0001f) return;
+
+            // Measure horizontal clearance with the actual rotated outlines.
+            float low = 0f;
+            for (int i = 0; i < 12; i++)
+            {
+                float mid = (low + high) * 0.5f;
+                var distance = right.Collider.Distance(right.Body.position + Vector2.right * mid,
+                    right.Body.rotation, left.Collider, left.Body.position, left.Body.rotation);
+                if (distance.distance < 2f * Physics2D.defaultContactOffset) low = mid;
+                else high = mid;
+            }
+            float leftMove = Mathf.Clamp(high * right.Radius / (left.Radius + right.Radius),
+                Mathf.Max(0f, high - rightRoom), Mathf.Min(high, leftRoom));
+            left.Body.position += Vector2.left * leftMove;
+            right.Body.position += Vector2.right * (high - leftMove);
         }
 
         public void Remove(DropItemActor actor)
         {
-            if (actor == null || !active.Remove(actor)) return;
+            if (actor == null) return;
+            if (LastDropped == actor) LastDropped = null;
+            if (!active.Remove(actor)) return;
             actor.gameObject.SetActive(false);
             pendingReturns.Add(actor);
+        }
+
+        public void SetPresentationSmoothing(bool enabled)
+        {
+            RigidbodyInterpolation2D mode = enabled
+                ? RigidbodyInterpolation2D.Interpolate
+                : RigidbodyInterpolation2D.None;
+            for (int i = 0; i < active.Count; i++)
+            {
+                Rigidbody2D body = active[i] != null ? active[i].Body : null;
+                if (body != null) body.interpolation = mode;
+            }
         }
 
         /// <summary>
@@ -167,6 +212,7 @@ namespace UsagiGame
 
         private void Clear(float itemScale)
         {
+            LastDropped = null;
             FlushPoolReturns();
             for (int i = active.Count - 1; i >= 0; i--)
                 if (active[i] != null) ReturnToPool(active[i]);
@@ -232,6 +278,7 @@ namespace UsagiGame
 
         private void ReturnToPool(DropItemActor actor)
         {
+            if (actor.Body != null) actor.Body.interpolation = RigidbodyInterpolation2D.None;
             actor.gameObject.SetActive(false);
             actor.transform.SetParent(dropItemRoot, false);
             pool.Push(actor);

@@ -69,6 +69,12 @@ namespace UsagiGame
             instance.PlaySfx(instance.catalog != null ? instance.catalog.ButtonClip : null);
         }
 
+        public static void PlayGameOver()
+        {
+            if (instance == null) return;
+            instance.PlaySfx(instance.catalog != null ? instance.catalog.GameOverClip : null);
+        }
+
         public static void ApplySettings() => instance?.ApplySavedSettings();
 
         public static bool SelectBgm(int index)

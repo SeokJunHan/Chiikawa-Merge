@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEditor.U2D.Sprites;
@@ -7,7 +8,7 @@ using UnityEngine;
 
 namespace UsagiGame.Editor
 {
-    public static class UsagiPhysicsShapeGenerator
+    public sealed class UsagiPhysicsShapeGenerator : EditorWindow
     {
         private const string DropItemFolder = "Assets/ChiikawaMerge/Art/DropItems";
         private const float MaxOutlineDetail = 0.25f;
@@ -54,7 +55,194 @@ namespace UsagiGame.Editor
         }
 
         [MenuItem("Tools/Chiikawa Merge/Generate Drop Item Physics Shapes")]
+        private static void OpenWindow()
+        {
+            GetWindow<UsagiPhysicsShapeGenerator>("Drop Item Physics Shapes");
+        }
+
+        private string[] itemPaths;
+        private readonly HashSet<string> selectedPaths = new();
+        private Vector2 scrollPosition;
+        private string previewPath;
+        private Texture2D previewTexture;
+        private ISpriteEditorDataProvider previewProvider;
+        private SpriteRect[] previewRects;
+        private int spriteIndex;
+        private List<Vector2[]> outlines;
+        private Vector2 sourceSize;
+
+        private static string[] FindItemPaths()
+        {
+            return AssetDatabase.FindAssets("t:Texture2D", new[] { DropItemFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Where(path => AssetImporter.GetAtPath(path) is TextureImporter importer &&
+                               importer.textureType == TextureImporterType.Sprite)
+                .OrderBy(path => path, StringComparer.Ordinal)
+                .ToArray();
+        }
+
+        private void OnEnable()
+        {
+            minSize = new Vector2(660, 360);
+            RefreshItems();
+        }
+        private void OnProjectChange() => RefreshItems();
+
+        private void RefreshItems()
+        {
+            itemPaths = FindItemPaths();
+            selectedPaths.IntersectWith(itemPaths);
+            LoadPreview(itemPaths.Contains(previewPath) ? previewPath : itemPaths.FirstOrDefault());
+            Repaint();
+        }
+
+        private void OnGUI()
+        {
+            if (itemPaths.Length == 0)
+            {
+                EditorGUILayout.HelpBox($"{DropItemFolder} 폴더에 스프라이트가 없습니다.", MessageType.Info);
+                return;
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUILayout.VerticalScope(GUILayout.Width(225)))
+                    DrawItemList();
+                using (new EditorGUILayout.VerticalScope())
+                    DrawPreview();
+            }
+        }
+
+        private void DrawItemList()
+        {
+            GUILayout.Label("Physics Shape를 생성할 드롭 아이템", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("전체 선택"))
+                    selectedPaths.UnionWith(itemPaths);
+                if (GUILayout.Button("전체 해제"))
+                    selectedPaths.Clear();
+            }
+
+            scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
+            foreach (string path in itemPaths)
+            {
+                string label = path.Substring(DropItemFolder.Length + 1);
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    if (GUILayout.Toggle(selectedPaths.Contains(path), GUIContent.none, GUILayout.Width(18)))
+                        selectedPaths.Add(path);
+                    else
+                        selectedPaths.Remove(path);
+                    if (GUILayout.Toggle(path == previewPath, label, "Button") && path != previewPath)
+                        LoadPreview(path);
+                }
+            }
+            EditorGUILayout.EndScrollView();
+
+            using (new EditorGUI.DisabledScope(selectedPaths.Count == 0))
+            {
+                if (GUILayout.Button($"선택한 {selectedPaths.Count}개 생성"))
+                {
+                    GenerateShapes(itemPaths.Where(selectedPaths.Contains).ToArray());
+                    if (selectedPaths.Contains(previewPath))
+                        LoadPreview(previewPath);
+                }
+            }
+        }
+
+        private void LoadPreview(string path)
+        {
+            previewPath = path;
+            previewRects = null;
+            previewTexture = path == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (!previewTexture)
+                return;
+            var factories = new SpriteDataProviderFactories();
+            factories.Init();
+            previewProvider = factories.GetSpriteEditorDataProviderFromObject(AssetImporter.GetAtPath(path));
+            if (previewProvider == null)
+                return;
+            previewProvider.InitSpriteEditorDataProvider();
+            var textureData = previewProvider.GetDataProvider<ITextureDataProvider>();
+            if (textureData == null || previewProvider.GetDataProvider<ISpritePhysicsOutlineDataProvider>() == null)
+                return;
+            textureData.GetTextureActualWidthAndHeight(out int width, out int height);
+            sourceSize = new Vector2(width, height);
+            previewRects = previewProvider.GetSpriteRects();
+            if (previewRects.Length > 0)
+                LoadOutlines(0);
+        }
+
+        private void LoadOutlines(int index)
+        {
+            spriteIndex = index;
+            var physics = previewProvider.GetDataProvider<ISpritePhysicsOutlineDataProvider>();
+            outlines = physics.GetOutlines(previewRects[index].spriteID) ?? new List<Vector2[]>();
+        }
+
+        private void DrawPreview()
+        {
+            GUILayout.Label(System.IO.Path.GetFileName(previewPath), EditorStyles.boldLabel);
+            using (new EditorGUI.DisabledScope(!previewTexture))
+            {
+                if (GUILayout.Button("Project 창에서 원본 이미지 보기"))
+                {
+                    EditorUtility.FocusProjectWindow();
+                    Selection.activeObject = previewTexture;
+                    EditorGUIUtility.PingObject(previewTexture);
+                }
+            }
+            if (!previewTexture || previewRects == null || previewRects.Length == 0)
+            {
+                EditorGUILayout.HelpBox("미리 볼 스프라이트가 없습니다.", MessageType.Info);
+                return;
+            }
+            if (previewRects.Length > 1)
+            {
+                int index = EditorGUILayout.Popup(spriteIndex, previewRects.Select(r => r.name).ToArray());
+                if (index != spriteIndex)
+                    LoadOutlines(index);
+            }
+            if (outlines.Count == 0)
+                GUILayout.Label("저장된 Physics Shape가 없습니다.", EditorStyles.wordWrappedLabel);
+            Rect canvas = GUILayoutUtility.GetRect(1, 1, GUILayout.ExpandWidth(true), GUILayout.ExpandHeight(true));
+            Rect sprite = previewRects[spriteIndex].rect;
+            float scale = Mathf.Min((canvas.width - 16) / sprite.width, (canvas.height - 16) / sprite.height);
+            if (scale > 0 && sourceSize.x > 0 && sourceSize.y > 0)
+            {
+                Rect image = new Rect(Vector2.zero, sprite.size * scale) { center = canvas.center };
+                EditorGUI.DrawRect(canvas, new Color(.18f, .18f, .18f));
+                GUI.DrawTextureWithTexCoords(image, previewTexture, new Rect(sprite.position / sourceSize, sprite.size / sourceSize));
+                DrawOutlines(image, scale);
+            }
+        }
+
+        private void DrawOutlines(Rect image, float scale)
+        {
+            if (Event.current.type != EventType.Repaint)
+                return;
+
+            Vector2 axes = new Vector2(scale, -scale);
+            using (new Handles.DrawingScope(Color.green))
+            {
+                foreach (Vector2[] points in outlines)
+                {
+                    for (int i = 0; i < points.Length; i++)
+                    {
+                        Vector2 start = image.center + points[i] * axes;
+                        Vector2 end = image.center + points[(i + 1) % points.Length] * axes;
+                        Handles.DrawLine(start, end);
+                    }
+                }
+            }
+        }
         public static void GenerateAll()
+        {
+            GenerateShapes(FindItemPaths());
+        }
+
+        private static void GenerateShapes(string[] paths)
         {
             if (GenerateOutlineMethod == null)
             {
@@ -62,14 +250,12 @@ namespace UsagiGame.Editor
                     "SpriteUtility.GenerateOutline 시그니처를 찾지 못했습니다. 알파 컨벡스 헐로 Physics Shape를 만듭니다.");
             }
 
-            string[] textureGuids = AssetDatabase.FindAssets("t:Texture2D", new[] { DropItemFolder });
             int generatedCount = 0;
             var factories = new SpriteDataProviderFactories();
             factories.Init();
 
-            for (int i = 0; i < textureGuids.Length; i++)
+            foreach (string path in paths)
             {
-                string path = AssetDatabase.GUIDToAssetPath(textureGuids[i]);
                 if (Generate(path, factories))
                     generatedCount++;
             }

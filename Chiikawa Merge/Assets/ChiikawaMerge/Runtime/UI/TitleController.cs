@@ -16,9 +16,11 @@ namespace UsagiGame
 
         [SerializeField] private RankingView ranking;
         [SerializeField] private TMP_Text nicknameLabel;
+        [SerializeField] private TMP_Text versionText;
 
         private void Start()
         {
+            versionText.text = $"Ver {Application.version}";
             ranking.InitializeHome(nicknameLabel);
             highScoreText.text = $"최고 점수  {LocalSave.HighScore:N0}";
             bgmToggle.SetIsOnWithoutNotify(LocalSave.BgmEnabled);

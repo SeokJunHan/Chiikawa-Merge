@@ -14,7 +14,7 @@ namespace UsagiGame
 
         private static bool resumeRequested;
 
-        public static int HighScore => BrowserPrefs.GetInt(HighScoreKey, 0);
+        public static int HighScore => int.TryParse(ScorePrefs.Read(HighScoreKey, true), out int score) ? score : 0;
         public static bool BgmEnabled { get => GetBool(BgmKey); set => SetBool(BgmKey, value); }
         public static bool SfxEnabled { get => GetBool(SfxKey); set => SetBool(SfxKey, value); }
 
@@ -28,13 +28,12 @@ namespace UsagiGame
             set => BrowserPrefs.SetString(BgmTrackKey, string.IsNullOrEmpty(value) ? SoundCatalog.DefaultBgmId : value);
         }
         public static bool VibrationEnabled { get => GetBool(VibrationKey); set => SetBool(VibrationKey, value); }
-        public static bool HasCurrentGame => BrowserPrefs.HasKey(CurrentGameKey);
+        public static bool HasCurrentGame => ScorePrefs.HasKey(CurrentGameKey);
 
         public static bool TrySetHighScore(int score)
         {
             if (score <= HighScore) return false;
-            BrowserPrefs.SetInt(HighScoreKey, score);
-            BrowserPrefs.Save();
+            ScorePrefs.Write(HighScoreKey, score.ToString(System.Globalization.CultureInfo.InvariantCulture));
             return true;
         }
 
@@ -43,8 +42,7 @@ namespace UsagiGame
         public static void SaveCurrentGame(GameSaveData data)
         {
             if (data == null) return;
-            BrowserPrefs.SetString(CurrentGameKey, JsonUtility.ToJson(data));
-            BrowserPrefs.Save();
+            ScorePrefs.Write(CurrentGameKey, JsonUtility.ToJson(data));
         }
 
         public static bool TryLoadCurrentGame(out GameSaveData data)
@@ -54,7 +52,12 @@ namespace UsagiGame
 
             try
             {
-                string json = BrowserPrefs.GetString(CurrentGameKey);
+                string json = ScorePrefs.Read(CurrentGameKey);
+                if (json == null)
+                {
+                    DeleteCurrentGame();
+                    return false;
+                }
                 // Older saves used this key for the board contents.
                 data = JsonUtility.FromJson<GameSaveData>(json.Replace("\"Fruits\":", "\"DropItems\":"));
                 return data != null && data.DropItems != null && data.CurrentStage > 0 && data.NextStage > 0;
@@ -69,7 +72,7 @@ namespace UsagiGame
         public static void DeleteCurrentGame()
         {
             resumeRequested = false;
-            BrowserPrefs.Delete(CurrentGameKey);
+            ScorePrefs.Delete(CurrentGameKey);
             BrowserPrefs.Save();
         }
 

@@ -12,7 +12,7 @@ namespace UsagiGame
 
         private readonly Dictionary<int, float> timers = new(64);
         private bool running;
-        public event Action Overflowed;
+        public event Action<OverflowCause> Overflowed;
 
         public void SetRunning(bool value)
         {
@@ -25,6 +25,23 @@ namespace UsagiGame
             timers.Clear();
         }
 
+#if UNITY_EDITOR
+        public void ForceOverflow(DropItemActor dropItem)
+        {
+            if (boardLayout == null) boardLayout = GetComponent<BoardLayout>();
+            if (dropItem == null || dropItem.IsConsumed || boardLayout == null) return;
+            Overflowed?.Invoke(new OverflowCause(dropItem, boardLayout.DangerY, HasEscaped(dropItem)));
+        }
+#endif
+
+        private bool HasEscaped(DropItemActor dropItem)
+        {
+            Vector3 position = dropItem.transform.position;
+            return position.x < boardLayout.Left - dropItem.Radius ||
+                   position.x > boardLayout.Right + dropItem.Radius ||
+                   position.y < boardLayout.Bottom - dropItem.Radius * 2f;
+        }
+
         private void FixedUpdate()
         {
             if (!running) return;
@@ -34,10 +51,11 @@ namespace UsagiGame
                 DropItemActor dropItem = dropItems[i];
                 if (dropItem == null || dropItem.IsConsumed) continue;
 
-                bool escaped = dropItem.transform.position.x < boardLayout.Left - dropItem.Radius ||
-                               dropItem.transform.position.x > boardLayout.Right + dropItem.Radius ||
-                               dropItem.transform.position.y < boardLayout.Bottom - dropItem.Radius * 2f;
-                if (escaped) { Overflowed?.Invoke(); return; }
+                if (HasEscaped(dropItem))
+                {
+                    Overflowed?.Invoke(new OverflowCause(dropItem, boardLayout.DangerY, true));
+                    return;
+                }
 
                 if (!dropItem.HasTouchedDropItem) continue;
                 if (dropItem.Collider.bounds.max.y < boardLayout.DangerY)
@@ -49,7 +67,11 @@ namespace UsagiGame
                 timers.TryGetValue(dropItem.Id, out float elapsed);
                 elapsed = GameRuleLogic.UpdateOverflowTime(true, elapsed, Time.fixedDeltaTime);
                 timers[dropItem.Id] = elapsed;
-                if (elapsed >= rules.OverflowGrace) { Overflowed?.Invoke(); return; }
+                if (elapsed >= rules.OverflowGrace)
+                {
+                    Overflowed?.Invoke(new OverflowCause(dropItem, boardLayout.DangerY, false));
+                    return;
+                }
             }
         }
     }

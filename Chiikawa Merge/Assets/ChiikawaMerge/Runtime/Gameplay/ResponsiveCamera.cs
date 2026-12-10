@@ -18,8 +18,16 @@ namespace UsagiGame
         private int lastWidth;
         private int lastHeight;
         private float lastTopReserve;
+        private bool framingHeld;
 
         private float TopReserve => boardLayout != null ? boardLayout.TopReserve : 0f;
+
+        public void HoldFraming(bool hold)
+        {
+            framingHeld = hold;
+            if (box != null) box.HoldFollow(hold);
+            if (!hold && cachedCamera != null) Resize();
+        }
 
         private void Awake()
         {
@@ -35,6 +43,7 @@ namespace UsagiGame
 
         private void Update()
         {
+            if (framingHeld) return;
             if (lastWidth != Screen.width || lastHeight != Screen.height || !Mathf.Approximately(lastTopReserve, TopReserve)) Resize();
         }
 

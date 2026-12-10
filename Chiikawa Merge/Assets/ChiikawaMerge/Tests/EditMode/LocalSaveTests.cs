@@ -3,17 +3,28 @@ using UnityEngine;
 
 namespace UsagiGame.Tests
 {
-    public sealed class LocalSaveTests
+    public sealed class LocalSaveTests : IsolatedPrefsTests
     {
-        [SetUp, TearDown]
-        public void ClearTestKeys()
+        [Test]
+        public void TestPreferences_LeavePersistentValueUntouched()
         {
-            PlayerPrefs.DeleteKey("usagi.highScore");
-            PlayerPrefs.DeleteKey("usagi.bgm");
-            PlayerPrefs.DeleteKey("usagi.sfx");
-            PlayerPrefs.DeleteKey("usagi.vibration");
-            PlayerPrefs.DeleteKey("usagi.bgmTrack");
-            PlayerPrefs.DeleteKey("usagi.currentGame");
+            string key = "test.prefs.isolation." + System.Guid.NewGuid().ToString("N");
+            PlayerPrefs.SetString(key, "persistent");
+            try
+            {
+                Assert.That(BrowserPrefs.HasKey(key), Is.False);
+                BrowserPrefs.SetString(key, "temporary");
+                BrowserPrefs.Save();
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("persistent"));
+                BrowserPrefs.Delete(key);
+                Assert.That(BrowserPrefs.HasKey(key), Is.False);
+                Assert.That(PlayerPrefs.GetString(key), Is.EqualTo("persistent"));
+            }
+            finally
+            {
+                PlayerPrefs.DeleteKey(key);
+                PlayerPrefs.Save();
+            }
         }
 
         [Test]
@@ -22,6 +33,34 @@ namespace UsagiGame.Tests
             Assert.That(LocalSave.TrySetHighScore(10), Is.True);
             Assert.That(LocalSave.TrySetHighScore(5), Is.False);
             Assert.That(LocalSave.HighScore, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void ChangedSavedScore_IsRejectedBeforeResume()
+        {
+            LocalSave.SaveCurrentGame(new GameSaveData { Score = 42, CurrentStage = 1, NextStage = 2 });
+            const string key = "usagi.currentGame.signed.v1";
+            string original = BrowserPrefs.GetString(key);
+            string changed = original.Replace("\"Score\":42", "\"Score\":43");
+            Assert.That(changed, Is.Not.EqualTo(original));
+            BrowserPrefs.SetString(key, changed);
+
+            Assert.That(LocalSave.TryLoadCurrentGame(out _), Is.False);
+            Assert.That(LocalSave.HasCurrentGame, Is.False);
+        }
+
+        [Test]
+        public void RankingQueue_RejectsScoreChangedBeforeSubmission()
+        {
+            RankingClient.RememberScore(42);
+            string key = "usagi.ranking." + RankingSettings.Url + ".scoreQueue";
+            string original = BrowserPrefs.GetString(key + ".signed.v1");
+            string changed = original.Replace("\"score\":42", "\"score\":43");
+            Assert.That(changed, Is.Not.EqualTo(original));
+            BrowserPrefs.SetString(key + ".signed.v1", changed);
+
+            Assert.That(RankingClient.FlushScore().IsCompletedSuccessfully, Is.True);
+            Assert.That(ScorePrefs.Read(key), Is.Null);
         }
 
         [Test]
@@ -43,7 +82,7 @@ namespace UsagiGame.Tests
         [Test]
         public void CurrentGame_LoadsItemsFromPreviousFormat()
         {
-            PlayerPrefs.SetString("usagi.currentGame",
+            BrowserPrefs.SetString("usagi.currentGame",
                 "{\"CurrentStage\":2,\"NextStage\":3,\"Fruits\":[{\"Stage\":4}]}");
 
             Assert.That(LocalSave.TryLoadCurrentGame(out GameSaveData data), Is.True);

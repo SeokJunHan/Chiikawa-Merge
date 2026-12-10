@@ -8,8 +8,15 @@ namespace UsagiGame
     {
         [SerializeField, Tooltip("배경을 맞출 카메라입니다.")] private Camera targetCamera;
         private SpriteRenderer spriteRenderer;
+        private bool followHeld;
 
         public Bounds VisibleBounds { get; private set; }
+
+        public void HoldFollow(bool hold)
+        {
+            followHeld = hold;
+            if (!hold) Refresh();
+        }
 
         public void Configure(Camera camera) => targetCamera = camera;
 
@@ -32,7 +39,10 @@ namespace UsagiGame
             Refresh();
         }
 
-        private void LateUpdate() => Refresh();
+        private void LateUpdate()
+        {
+            if (!followHeld) Refresh();
+        }
 
         public void Refresh()
         {

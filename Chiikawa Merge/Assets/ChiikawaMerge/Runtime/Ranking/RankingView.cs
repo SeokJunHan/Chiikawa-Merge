@@ -8,6 +8,7 @@ namespace UsagiGame
 {
     public sealed class RankingView : MonoBehaviour
     {
+        private const int NicknameLimit = 16;
         [SerializeField] private RectTransform board, spinner;
         [SerializeField] private GameObject nameDialog;
         [SerializeField] private TMP_Text mine, message, namePrompt;
@@ -16,7 +17,7 @@ namespace UsagiGame
         [SerializeField] private TMP_InputField input;
         [SerializeField] private TMP_Text[] slots;
 
-        private readonly List<RankRow> records = new();
+        private readonly List<string> records = new();
         private readonly HashSet<long> displayed = new();
         private TMP_Text nicknameLabel;
         private string next;
@@ -26,7 +27,7 @@ namespace UsagiGame
         private float rowHeight;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-        [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void UsagiNicknameOpen(string value);
+        [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void UsagiNicknameOpen(string value, int limit);
         [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void UsagiNicknameLayout(float x, float y, float width, float height);
         [System.Runtime.InteropServices.DllImport("__Internal")] private static extern string UsagiNicknameRead();
         [System.Runtime.InteropServices.DllImport("__Internal")] private static extern void UsagiNicknameReadOnly(int locked);
@@ -46,7 +47,25 @@ namespace UsagiGame
             UsagiNicknameLayout(min.x / Screen.width, 1f - max.y / Screen.height,
                 (max.x - min.x) / Screen.width, (max.y - min.y) / Screen.height);
         }
+#else
+        private void Awake() => input.onValueChanged.AddListener(LimitNickname);
+
+        private void LimitNickname(string text)
+        {
+            if (text.Length <= NicknameLimit) return;
+            string limited = TruncateNickname(text.Normalize());
+            if (limited != text) input.SetTextWithoutNotify(limited);
+        }
 #endif
+
+        // The server counts Unicode code points, so a surrogate pair takes one slot.
+        private static string TruncateNickname(string text)
+        {
+            int end = 0;
+            for (int count = 0; count < NicknameLimit && end < text.Length; count++)
+                end += char.IsSurrogatePair(text, end) ? 2 : 1;
+            return text.Substring(0, end);
+        }
 
         public void InitializeHome(TMP_Text label)
         {
@@ -65,9 +84,8 @@ namespace UsagiGame
             return view;
         }
 
-        public void OpenResult(int score)
+        public void OpenResult()
         {
-            RankingClient.RememberScore(score);
             OpenBoard();
             if (!RankingClient.Registered) EditName();
         }
@@ -75,7 +93,7 @@ namespace UsagiGame
         public void EditName()
         {
             nameDialog.SetActive(true);
-            namePrompt.text = "닉네임을 입력해 주세요 (1~16자)";
+            namePrompt.text = $"닉네임을 입력해 주세요 (1~{NicknameLimit}자)";
             input.text = RankingClient.Nickname;
             cancel.gameObject.SetActive(RankingClient.Registered);
             cancel.interactable = save.interactable = true;
@@ -84,7 +102,7 @@ namespace UsagiGame
             WebGLInput.captureAllKeyboardInput = false;
             input.enabled = false;
             webInputOpen = true;
-            UsagiNicknameOpen(input.text);
+            UsagiNicknameOpen(input.text, NicknameLimit);
             Canvas.ForceUpdateCanvases();
             PositionWebInput();
 #else
@@ -115,6 +133,11 @@ namespace UsagiGame
 #endif
             string value = input.text.Trim();
             if (value.Length == 0) { namePrompt.text = "닉네임을 입력해 주세요."; return; }
+            if (value.Length > NicknameLimit && TruncateNickname(value) != value)
+            {
+                namePrompt.text = $"닉네임은 최대 {NicknameLimit}자까지 입력할 수 있어요.";
+                return;
+            }
 #if UNITY_WEBGL && !UNITY_EDITOR
             UsagiNicknameReadOnly(1);
 #endif
@@ -161,7 +184,11 @@ namespace UsagiGame
             message.text = first ? "랭킹을 불러오는 중…" : "다음 기록을 불러오는 중…";
             try
             {
-                if (first) await RankingClient.FlushScore();
+                if (first)
+                {
+                    await RankingClient.FlushScore();
+                    if (!this || version != active) return;
+                }
                 var page = await RankingClient.Fetch(first ? null : next);
                 if (!this || version != active) return;
                 bool hasScore = page.mine != null && page.mine.rank > 0;
@@ -169,7 +196,7 @@ namespace UsagiGame
                 if (hasScore) mine.text = "내 랭킹   " + FormatRow(page.mine);
                 scroll.viewport.anchorMax = new Vector2(scroll.viewport.anchorMax.x, hasScore ? .73f : .85f);
                 foreach (var row in page.rows)
-                    if (displayed.Add(row.id)) records.Add(row);
+                    if (displayed.Add(row.id)) records.Add(FormatRow(row));
                 next = page.next;
                 firstVisible = -1;
                 RefreshRows();
@@ -211,7 +238,7 @@ namespace UsagiGame
                 if (!visible) continue;
                 slot.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
                 slot.rectTransform.anchoredPosition = Vector2.down * (index * height);
-                slot.text = FormatRow(records[index]);
+                slot.text = records[index];
             }
         }
 

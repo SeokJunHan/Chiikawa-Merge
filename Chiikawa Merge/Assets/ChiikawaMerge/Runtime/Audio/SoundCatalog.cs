@@ -33,6 +33,9 @@ namespace UsagiGame
         [SerializeField, Tooltip("UI 버튼을 누를 때 재생하는 효과음입니다.")]
         private AudioClip buttonClip;
 
+        [SerializeField, Tooltip("게임오버가 시작될 때 재생하는 효과음입니다.")]
+        private AudioClip gameOverClip;
+
         [SerializeField, Range(0f, 1f), Tooltip("BGM AudioSource에 적용하는 볼륨입니다.")]
         private float bgmVolume = 0.45f;
 
@@ -42,6 +45,7 @@ namespace UsagiGame
         public AudioClip DropClip => dropClip;
         public AudioClip MergeClip => mergeClip;
         public AudioClip ButtonClip => buttonClip;
+        public AudioClip GameOverClip => gameOverClip;
         public float BgmVolume => bgmVolume;
         public float SfxVolume => sfxVolume;
 

@@ -1,0 +1,58 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/tim-macbook/Work/GuardingPearSoftware/Sources/gups-tool-anti-cheat/Native/iOS/build/DerivedData/Build/Products/Release-iphonesimulator/anticheat.framework/anticheat'
+relocations:
+  - { offset: 0x298D8, size: 0x8, addend: 0x0, symName: _anticheatVersionString, symObjAddr: 0x0, symBinAddr: 0x30E0, symSize: 0x0 }
+  - { offset: 0x2990F, size: 0x8, addend: 0x0, symName: _anticheatVersionNumber, symObjAddr: 0x30, symBinAddr: 0x3110, symSize: 0x0 }
+  - { offset: 0x2994D, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4dyld15ScanEnvironmentEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0xFE0, symSize: 0x1C0 }
+  - { offset: 0x29A0C, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4dyld15ScanEnvironmentEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0xFE0, symSize: 0x1C0 }
+  - { offset: 0x29E9D, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4dyld10ScanImagesEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x11A0, symSize: 0xE0 }
+  - { offset: 0x29F01, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4dyld10ScanImagesEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x11A0, symSize: 0xE0 }
+  - { offset: 0x2A144, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4path4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x1280, symSize: 0x98 }
+  - { offset: 0x2A199, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4path4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x1280, symSize: 0x98 }
+  - { offset: 0x2A57D, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios7sandbox4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x1318, symSize: 0x88 }
+  - { offset: 0x2A5B2, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios7sandbox4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x1318, symSize: 0x88 }
+  - { offset: 0x2A929, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios3url4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x13A0, symSize: 0x17C }
+  - { offset: 0x2AEAA, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios3url4ScanEPK15JailbreakConfigP12JailbreakHitii, symObjAddr: 0x0, symBinAddr: 0x13A0, symSize: 0x17C }
+  - { offset: 0x2CF16, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4util12CopyEvidenceEPcPKc, symObjAddr: 0x0, symBinAddr: 0x151C, symSize: 0x28 }
+  - { offset: 0x2CF36, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4util12CopyEvidenceEPcPKc, symObjAddr: 0x0, symBinAddr: 0x151C, symSize: 0x28 }
+  - { offset: 0x2CFB2, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4util4EmitEP12JailbreakHitiiiPKc, symObjAddr: 0x28, symBinAddr: 0x1544, symSize: 0x5C }
+  - { offset: 0x2D0DF, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4util23ContainsCaseInsensitiveEPKcS3_, symObjAddr: 0x0, symBinAddr: 0x15A0, symSize: 0xD0 }
+  - { offset: 0x2D12F, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios4util23ContainsCaseInsensitiveEPKcS3_, symObjAddr: 0x0, symBinAddr: 0x15A0, symSize: 0xD0 }
+  - { offset: 0x2D309, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios16JailbreakScanner4ScanEbbbbbPK15JailbreakConfigP12JailbreakHiti, symObjAddr: 0x0, symBinAddr: 0x1670, symSize: 0x8 }
+  - { offset: 0x2D329, size: 0x8, addend: 0x0, symName: __ZN9anticheat3ios16JailbreakScanner4ScanEbbbbbPK15JailbreakConfigP12JailbreakHiti, symObjAddr: 0x0, symBinAddr: 0x1670, symSize: 0x8 }
+  - { offset: 0x2D5F0, size: 0x8, addend: 0x0, symName: _GupsAntiCheat_ScanJailbreak, symObjAddr: 0x0, symBinAddr: 0x1678, symSize: 0x2C }
+  - { offset: 0x2D5FE, size: 0x8, addend: 0x0, symName: _GupsAntiCheat_ScanJailbreak, symObjAddr: 0x0, symBinAddr: 0x1678, symSize: 0x2C }
+  - { offset: 0x2D762, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSQAASQ2eeoiySbx_xtFZTW', symObjAddr: 0x0, symBinAddr: 0x16A4, symSize: 0x14 }
+  - { offset: 0x2D8F6, size: 0x8, addend: 0x0, symName: _GupsAntiCheat_RequestAppSource, symObjAddr: 0xFC, symBinAddr: 0x17A0, symSize: 0x18 }
+  - { offset: 0x2D974, size: 0x8, addend: 0x0, symName: '_$s9anticheat29gupsAntiCheatRequestAppSourceys5Int32VAD_yAD_ADSPys4Int8VGSgtXCtF', symObjAddr: 0x114, symBinAddr: 0x17B8, symSize: 0x18 }
+  - { offset: 0x2DA68, size: 0x8, addend: 0x0, symName: '_$sIeg_IeyB_TR', symObjAddr: 0x248, symBinAddr: 0x18EC, symSize: 0x2C }
+  - { offset: 0x2DA80, size: 0x8, addend: 0x0, symName: '_$sSo17OS_dispatch_queueCMa', symObjAddr: 0x440, symBinAddr: 0x1AE4, symSize: 0x44 }
+  - { offset: 0x2DA94, size: 0x8, addend: 0x0, symName: '_$s9anticheat19GupsAppSourceReader33_F74C999BFECD33772FDF3C5F1DD702E6LLO7deliveryys5Int32V_AA0bcD6ResultACLLVyAG_AGSPys4Int8VGSgtXCtFZyyScMYccfU_TA', symObjAddr: 0x4A8, symBinAddr: 0x1B4C, symSize: 0x14 }
+  - { offset: 0x2DAA8, size: 0x8, addend: 0x0, symName: _block_copy_helper, symObjAddr: 0x4BC, symBinAddr: 0x1B60, symSize: 0x10 }
+  - { offset: 0x2DABC, size: 0x8, addend: 0x0, symName: _block_destroy_helper, symObjAddr: 0x4CC, symBinAddr: 0x1B70, symSize: 0x8 }
+  - { offset: 0x2DAD0, size: 0x8, addend: 0x0, symName: '_$s8Dispatch0A13WorkItemFlagsVACs10SetAlgebraAAWl', symObjAddr: 0x4D4, symBinAddr: 0x1B78, symSize: 0x44 }
+  - { offset: 0x2DAE4, size: 0x8, addend: 0x0, symName: ___swift_instantiateConcreteTypeFromMangledName, symObjAddr: 0x518, symBinAddr: 0x1BBC, symSize: 0x44 }
+  - { offset: 0x2DAF8, size: 0x8, addend: 0x0, symName: '_$sSay8Dispatch0A13WorkItemFlagsVGSayxGSTsWl', symObjAddr: 0x55C, symBinAddr: 0x1C00, symSize: 0x48 }
+  - { offset: 0x2DB0C, size: 0x8, addend: 0x0, symName: ___swift_instantiateConcreteTypeFromMangledNameAbstract, symObjAddr: 0x5A4, symBinAddr: 0x1C48, symSize: 0x48 }
+  - { offset: 0x2DB20, size: 0x8, addend: 0x0, symName: '_$s9anticheat19GupsAppSourceReader33_F74C999BFECD33772FDF3C5F1DD702E6LLO7deliveryys5Int32V_AA0bcD6ResultACLLVyAG_AGSPys4Int8VGSgtXCtFZyyScMYccfU_yALXEfU_TA', symObjAddr: 0x5EC, symBinAddr: 0x1C90, symSize: 0x38 }
+  - { offset: 0x2DB77, size: 0x8, addend: 0x0, symName: ___swift_memcpy1_1, symObjAddr: 0x624, symBinAddr: 0x1CC8, symSize: 0xC }
+  - { offset: 0x2DB8B, size: 0x8, addend: 0x0, symName: ___swift_noop_void_return, symObjAddr: 0x630, symBinAddr: 0x1CD4, symSize: 0x4 }
+  - { offset: 0x2DB9F, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOwet', symObjAddr: 0x634, symBinAddr: 0x1CD8, symSize: 0x90 }
+  - { offset: 0x2DBB3, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOwst', symObjAddr: 0x6C4, symBinAddr: 0x1D68, symSize: 0xB0 }
+  - { offset: 0x2DBC7, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOwug', symObjAddr: 0x774, symBinAddr: 0x1E18, symSize: 0x8 }
+  - { offset: 0x2DBDB, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOwup', symObjAddr: 0x77C, symBinAddr: 0x1E20, symSize: 0x4 }
+  - { offset: 0x2DBEF, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOwui', symObjAddr: 0x780, symBinAddr: 0x1E24, symSize: 0x8 }
+  - { offset: 0x2DC03, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOMa', symObjAddr: 0x788, symBinAddr: 0x1E2C, symSize: 0x10 }
+  - { offset: 0x2DC17, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSHAASQWb', symObjAddr: 0x798, symBinAddr: 0x1E3C, symSize: 0x4 }
+  - { offset: 0x2DC2B, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOADSQAAWl', symObjAddr: 0x79C, symBinAddr: 0x1E40, symSize: 0x40 }
+  - { offset: 0x2DC60, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSQAASQ2eeoiySbx_xtFZTW', symObjAddr: 0x0, symBinAddr: 0x16A4, symSize: 0x14 }
+  - { offset: 0x2DD04, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSHAASH9hashValueSivgTW', symObjAddr: 0x14, symBinAddr: 0x16B8, symSize: 0x44 }
+  - { offset: 0x2DDC7, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSHAASH4hash4intoys6HasherVz_tFTW', symObjAddr: 0x58, symBinAddr: 0x16FC, symSize: 0x2C }
+  - { offset: 0x2DE2E, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSHAASH13_rawHashValue4seedS2i_tFTW', symObjAddr: 0x84, symBinAddr: 0x1728, symSize: 0x40 }
+  - { offset: 0x2DF57, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSYAASY8rawValuexSg03RawO0Qz_tcfCTW', symObjAddr: 0xC4, symBinAddr: 0x1768, symSize: 0x28 }
+  - { offset: 0x2DF80, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLOSYAASY8rawValue03RawO0QzvgTW', symObjAddr: 0xEC, symBinAddr: 0x1790, symSize: 0x10 }
+  - { offset: 0x2E02F, size: 0x8, addend: 0x0, symName: '_$s9anticheat19GupsAppSourceReader33_F74C999BFECD33772FDF3C5F1DD702E6LLO7deliveryys5Int32V_AA0bcD6ResultACLLVyAG_AGSPys4Int8VGSgtXCtFZyyScMYccfU_', symObjAddr: 0x12C, symBinAddr: 0x17D0, symSize: 0x11C }
+  - { offset: 0x2E1FF, size: 0x8, addend: 0x0, symName: '_$s9anticheat17GupsAppSourceKind33_F74C999BFECD33772FDF3C5F1DD702E6LLO8rawValueADSgs5Int32V_tcfCTf4nd_n', symObjAddr: 0x274, symBinAddr: 0x1918, symSize: 0x14 }
+  - { offset: 0x2E259, size: 0x8, addend: 0x0, symName: '_$s9anticheat19GupsAppSourceReader33_F74C999BFECD33772FDF3C5F1DD702E6LLO7deliveryys5Int32V_AA0bcD6ResultACLLVyAG_AGSPys4Int8VGSgtXCtFZTf4nnnd_n', symObjAddr: 0x288, symBinAddr: 0x192C, symSize: 0x1B8 }
+...

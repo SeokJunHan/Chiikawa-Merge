@@ -5,6 +5,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Networking;
 
@@ -45,7 +46,7 @@ namespace UsagiGame
             return JsonUtility.FromJson<ScoreSession>(await Request("GET", "/me"));
         }
 
-        internal static async Task SaveName(string name)
+        internal static async UniTask SaveName(string name)
         {
             bool create = !Registered;
             string tokenKey = Key("token"), nameKey = Key("nickname");
@@ -60,7 +61,7 @@ namespace UsagiGame
 
         private static ScoreQueue ReadQueue()
         {
-            var queue = JsonUtility.FromJson<ScoreQueue>(BrowserPrefs.GetString(Key("scoreQueue"), "{}"));
+            var queue = JsonUtility.FromJson<ScoreQueue>(ScorePrefs.Read(Key("scoreQueue")) ?? "{}");
             queue.items ??= new List<ScoreBody>();
             if (BrowserPrefs.HasKey(Key("pending")))
             {
@@ -76,8 +77,7 @@ namespace UsagiGame
 
         private static void SaveQueue(ScoreQueue queue)
         {
-            BrowserPrefs.SetString(Key("scoreQueue"), JsonUtility.ToJson(queue));
-            BrowserPrefs.Save();
+            ScorePrefs.Write(Key("scoreQueue"), JsonUtility.ToJson(queue));
         }
 
         internal static void RememberScore(int score)
@@ -95,14 +95,16 @@ namespace UsagiGame
 
         private static async Task SendQueued()
         {
-            var queue = ReadQueue();
-            while (queue.items.Count > 0)
+            while (ReadQueue().items.Count > 0)
             {
-                var item = queue.items[0];
+                string sentId;
                 for (int attempt = 0; ; attempt++)
                 {
                     var state = await StartSession();
-                    var body = JsonUtility.ToJson(EncryptScore(state, item));
+                    var items = ReadQueue().items;
+                    if (items.Count == 0) return;
+                    sentId = items[0].id;
+                    var body = JsonUtility.ToJson(EncryptScore(state, items[0]));
                     try
                     {
                         string reply = await Request("POST", "/scores", body);
@@ -111,8 +113,8 @@ namespace UsagiGame
                     }
                     catch (SubmissionConflict) when (attempt == 0) { session = null; }
                 }
-                queue = ReadQueue();
-                queue.items.RemoveAll(s => s.id == item.id);
+                var queue = ReadQueue();
+                queue.items.RemoveAll(s => s.id == sentId);
                 SaveQueue(queue);
             }
         }
@@ -141,13 +143,13 @@ namespace UsagiGame
                 packet = Convert.ToBase64String(bytes), tag = Convert.ToBase64String(mac.ComputeHash(bytes)) };
         }
 
-        internal static async Task<RankPage> Fetch(string cursor)
+        internal static async UniTask<RankPage> Fetch(string cursor)
         {
             string query = string.IsNullOrEmpty(cursor) ? "" : "?cursor=" + UnityWebRequest.EscapeURL(cursor);
             return JsonUtility.FromJson<RankPage>(await Request("GET", "/ranking" + query));
         }
 
-        private static async Task<string> Request(string method, string path, string body = null)
+        private static async UniTask<string> Request(string method, string path, string body = null)
         {
             string url = RankingSettings.Url;
             if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) ||
@@ -163,8 +165,7 @@ namespace UsagiGame
             }
             string token = BrowserPrefs.GetString(Key("token"));
             if (token != null && path != "/scores") req.SetRequestHeader("Authorization", "Bearer " + token);
-            var op = req.SendWebRequest();
-            while (!op.isDone) await Awaitable.NextFrameAsync();
+            await Awaitable.FromAsyncOperation(req.SendWebRequest());
             if (req.responseCode == 409) throw new SubmissionConflict();
             if (req.result != UnityWebRequest.Result.Success)
                 throw new InvalidOperationException(req.responseCode == 400 ? "입력한 값을 확인해 주세요." :

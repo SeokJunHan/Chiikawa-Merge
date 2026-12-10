@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace UsagiGame.Tests
 {
-    public sealed class ThemeCatalogTests
+    public sealed class ThemeCatalogTests : IsolatedPrefsTests
     {
         [Test]
         public void LobbyCanBrowseThemePreviews()
@@ -112,34 +112,20 @@ namespace UsagiGame.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<ThemeCatalog>("Assets/ChiikawaMerge/Data/ThemeCatalog.asset");
             const string scoreKey = "usagi.highScore";
             const string selectedKey = "usagi.boardTheme";
-            bool hadScore = PlayerPrefs.HasKey(scoreKey);
-            bool hadSelection = PlayerPrefs.HasKey(selectedKey);
-            int score = PlayerPrefs.GetInt(scoreKey);
-            string selection = PlayerPrefs.GetString(selectedKey);
-            try
-            {
-                int threshold = catalog[1].RequiredHighScore;
-                Assert.That(threshold, Is.GreaterThan(0));
-                PlayerPrefs.SetInt(scoreKey, threshold - 1);
-                PlayerPrefs.SetString(selectedKey, "removed-theme");
-                Assert.That(catalog.SelectedIndex, Is.Zero);
-                Assert.That(catalog.Select(0), Is.True);
-                Assert.That(catalog.Select(1), Is.False);
-                Assert.That(catalog.SelectedIndex, Is.Zero);
 
-                PlayerPrefs.SetInt(scoreKey, threshold);
-                Assert.That(catalog.Select(1), Is.True);
-                Assert.That(PlayerPrefs.GetString(selectedKey), Is.EqualTo(catalog[1].Id));
-                Assert.That(catalog.SelectedIndex, Is.EqualTo(1));
-            }
-            finally
-            {
-                if (hadScore) PlayerPrefs.SetInt(scoreKey, score);
-                else PlayerPrefs.DeleteKey(scoreKey);
-                if (hadSelection) PlayerPrefs.SetString(selectedKey, selection);
-                else PlayerPrefs.DeleteKey(selectedKey);
-                PlayerPrefs.Save();
-            }
+            int threshold = catalog[1].RequiredHighScore;
+            Assert.That(threshold, Is.GreaterThan(0));
+            BrowserPrefs.SetInt(scoreKey, threshold - 1);
+            BrowserPrefs.SetString(selectedKey, "removed-theme");
+            Assert.That(catalog.SelectedIndex, Is.Zero);
+            Assert.That(catalog.Select(0), Is.True);
+            Assert.That(catalog.Select(1), Is.False);
+            Assert.That(catalog.SelectedIndex, Is.Zero);
+
+            BrowserPrefs.SetInt(scoreKey, threshold);
+            Assert.That(catalog.Select(1), Is.True);
+            Assert.That(BrowserPrefs.GetString(selectedKey), Is.EqualTo(catalog[1].Id));
+            Assert.That(catalog.SelectedIndex, Is.EqualTo(1));
         }
     }
 }

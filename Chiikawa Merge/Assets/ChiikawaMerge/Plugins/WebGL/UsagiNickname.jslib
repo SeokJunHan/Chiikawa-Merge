@@ -1,5 +1,5 @@
 mergeInto(LibraryManager.library, {
-  UsagiNicknameOpen: function (value) {
+  UsagiNicknameOpen: function (value, limit) {
     var field = Module.usagiNickname;
     if (!field) {
       field = document.createElement('input');
@@ -13,7 +13,16 @@ mergeInto(LibraryManager.library, {
         field.addEventListener(type, function (event) { event.stopPropagation(); });
       });
       field.addEventListener('compositionstart', function () { field.usagiComposing = true; });
-      field.addEventListener('compositionend', function () { field.usagiComposing = false; });
+      var limitNickname = function () {
+        if (field.usagiComposing || field.value.length <= limit) return;
+        var chars = Array.from(field.value.normalize('NFC'));
+        if (chars.length > limit) field.value = chars.slice(0, limit).join('');
+      };
+      field.addEventListener('input', limitNickname);
+      field.addEventListener('compositionend', function () {
+        field.usagiComposing = false;
+        limitNickname();
+      });
       Module.canvas.parentNode.appendChild(field);
       Module.usagiNickname = field;
     }
@@ -39,9 +48,10 @@ mergeInto(LibraryManager.library, {
   UsagiNicknameRead: function () {
     var field = Module.usagiNickname;
     if (!field || field.usagiComposing) return 0;
-    var length = lengthBytesUTF8(field.value) + 1;
+    var value = field.value.normalize('NFC');
+    var length = lengthBytesUTF8(value) + 1;
     var buffer = _malloc(length);
-    stringToUTF8(field.value, buffer, length);
+    stringToUTF8(value, buffer, length);
     return buffer;
   },
 

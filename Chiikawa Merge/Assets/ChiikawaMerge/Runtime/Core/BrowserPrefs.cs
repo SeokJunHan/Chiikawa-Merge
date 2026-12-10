@@ -1,3 +1,6 @@
+using System;
+using System.Security.Cryptography;
+using System.Text;
 using System.Globalization;
 using UnityEngine;
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -5,8 +8,71 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 #endif
 
+#if UNITY_EDITOR
+using System.Collections.Generic;
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("UsagiGame.Tests")]
+#endif
+
 namespace UsagiGame
 {
+    // Keep the WebGL storage backend and bind each signed value to its preference key.
+    internal static class ScorePrefs
+    {
+        private const string SigningKey = "usagi.scoreSigningKey";
+        private static string SignedKey(string key) => key + ".signed.v1";
+
+        internal static bool HasKey(string key) =>
+            BrowserPrefs.HasKey(SignedKey(key)) || BrowserPrefs.HasKey(key);
+
+        internal static void Delete(string key)
+        {
+            BrowserPrefs.Delete(SignedKey(key));
+            BrowserPrefs.Delete(key);
+        }
+
+        internal static string Read(string key, bool legacyInteger = false)
+        {
+            string stored = BrowserPrefs.GetString(SignedKey(key));
+            if (stored == null)
+            {
+                if (!BrowserPrefs.HasKey(key)) return null;
+                string legacy = legacyInteger ? BrowserPrefs.GetInt(key, 0).ToString(CultureInfo.InvariantCulture)
+                    : BrowserPrefs.GetString(key);
+                if (legacy != null) Write(key, legacy);
+                return legacy;
+            }
+
+            int split = stored.IndexOf('.');
+            if (split != 44) return null;
+            string value = stored.Substring(split + 1);
+            string secret = BrowserPrefs.GetString(SigningKey);
+            if (string.IsNullOrEmpty(secret)) return null;
+            return stored.Substring(0, split) == Tag(secret, key, value) ? value : null;
+        }
+
+        internal static void Write(string key, string value)
+        {
+            string secret = BrowserPrefs.GetString(SigningKey);
+            if (string.IsNullOrEmpty(secret))
+            {
+                using var random = RandomNumberGenerator.Create();
+                var bytes = new byte[32];
+                random.GetBytes(bytes);
+                secret = Convert.ToBase64String(bytes);
+                BrowserPrefs.SetString(SigningKey, secret);
+            }
+            BrowserPrefs.SetString(SignedKey(key), Tag(secret, key, value) + "." + value);
+            BrowserPrefs.Delete(key);
+            BrowserPrefs.Save();
+        }
+
+        private static string Tag(string secret, string key, string value)
+        {
+            using var mac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+            return Convert.ToBase64String(mac.ComputeHash(Encoding.UTF8.GetBytes(key + "\0" + value)));
+        }
+    }
+
     /// <summary>
     /// PlayerPrefs replacement that survives WebGL redeploys. On the web, values live in localStorage
     /// with PlayerPrefs mirrored as a fallback for browsers that block it; elsewhere this is PlayerPrefs.
@@ -66,6 +132,40 @@ namespace UsagiGame
             cache[key] = value;
             return value;
         }
+#elif UNITY_EDITOR
+        [System.ThreadStatic] internal static Dictionary<string, object> TestValues;
+
+        internal static bool HasKey(string key) => TestValues?.ContainsKey(key) ?? PlayerPrefs.HasKey(key);
+
+        internal static string GetString(string key, string fallback = null)
+        {
+            if (TestValues == null) return PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key) : fallback;
+            return TestValues.TryGetValue(key, out object value) && value is string text ? text : fallback;
+        }
+
+        internal static int GetInt(string key, int fallback)
+        {
+            if (TestValues == null) return PlayerPrefs.GetInt(key, fallback);
+            return TestValues.TryGetValue(key, out object value) && value is int number ? number : fallback;
+        }
+
+        internal static void SetString(string key, string value)
+        {
+            if (TestValues == null) PlayerPrefs.SetString(key, value);
+            else TestValues[key] = value;
+        }
+
+        internal static void SetInt(string key, int value)
+        {
+            if (TestValues == null) PlayerPrefs.SetInt(key, value);
+            else TestValues[key] = value;
+        }
+
+        internal static void Delete(string key)
+        {
+            if (TestValues == null) PlayerPrefs.DeleteKey(key);
+            else TestValues.Remove(key);
+        }
 #else
         internal static bool HasKey(string key) => PlayerPrefs.HasKey(key);
         internal static string GetString(string key, string fallback = null) =>
@@ -76,6 +176,12 @@ namespace UsagiGame
         internal static void Delete(string key) => PlayerPrefs.DeleteKey(key);
 #endif
 
-        internal static void Save() => PlayerPrefs.Save();
+        internal static void Save()
+        {
+#if UNITY_EDITOR
+            if (TestValues != null) return;
+#endif
+            PlayerPrefs.Save();
+        }
     }
 }

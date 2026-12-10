@@ -18,5 +18,6 @@ MonoBehaviour:
   dropClip: {fileID: 8300000, guid: 817049a6ca6b9544a9e0810724790447, type: 3}
   mergeClip: {fileID: 8300000, guid: 779b1b5168de7e046aeadf164b8c31e1, type: 3}
   buttonClip: {fileID: 8300000, guid: 3404177b62f2e864693c6cc753977b90, type: 3}
+  gameOverClip: {fileID: 8300000, guid: 9f18092bc07c58b49a4f910ca596fd85, type: 3}
   bgmVolume: 0.3
   sfxVolume: 0.8

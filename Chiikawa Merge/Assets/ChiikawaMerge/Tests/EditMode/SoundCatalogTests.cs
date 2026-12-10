@@ -6,12 +6,11 @@ using UnityEngine.SceneManagement;
 
 namespace UsagiGame.Tests
 {
-    public sealed class SoundCatalogTests
+    public sealed class SoundCatalogTests : IsolatedPrefsTests
     {
         [Test]
         public void Catalog_DefaultsToPajamaAndBothSfxClips()
         {
-            PlayerPrefsDeleteTrack();
             var catalog = AssetDatabase.LoadAssetAtPath<SoundCatalog>("Assets/ChiikawaMerge/Data/SoundCatalog.asset");
             Assert.That(catalog, Is.Not.Null);
             Assert.That(catalog.SelectedClip, Is.Not.Null);
@@ -19,9 +18,9 @@ namespace UsagiGame.Tests
             Assert.That(catalog.DropClip.name, Is.EqualTo("drop_pop"));
             Assert.That(catalog.MergeClip.name, Is.EqualTo("merge_pop"));
             Assert.That(catalog.ButtonClip.name, Is.EqualTo("button_pop"));
+            Assert.That(catalog.GameOverClip.name, Is.EqualTo("gameover"));
             Assert.That(catalog.Select(0), Is.True);
             Assert.That(LocalSave.SelectedBgmId, Is.EqualTo(SoundCatalog.DefaultBgmId));
-            PlayerPrefsDeleteTrack();
         }
 
         [Test]
@@ -45,9 +44,5 @@ namespace UsagiGame.Tests
             }
         }
 
-        private static void PlayerPrefsDeleteTrack()
-        {
-            UnityEngine.PlayerPrefs.DeleteKey("usagi.bgmTrack");
-        }
     }
 }

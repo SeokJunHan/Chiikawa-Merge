@@ -62,15 +62,15 @@ namespace UsagiGame
             resultPanel.SetActive(false);
         }
 
-        public void ShowResult(int score, bool newRecord)
+        public void ShowResult(int score, bool newRecord, bool valid = true)
         {
             pausePanel.SetActive(false);
             resultPanel.SetActive(true);
-            resultScoreText.text = $"점수  {score:N0}";
+            resultScoreText.text = valid ? $"점수  {score:N0}" : "점수 변조 감지 · 기록 제외";
             resultHighScoreText.text = $"최고 점수  {LocalSave.HighScore:N0}";
             newRecordLabel.SetActive(newRecord);
             if (!ranking) SetupResultRanking();
-            ranking.OpenResult(score);
+            ranking.OpenResult();
         }
     }
 }

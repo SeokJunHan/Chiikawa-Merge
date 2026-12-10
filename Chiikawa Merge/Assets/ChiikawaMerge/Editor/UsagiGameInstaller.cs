@@ -189,6 +189,7 @@ namespace UsagiGame.Editor
             OverflowDetector overflow = systems.AddComponent<OverflowDetector>();
             DropController drop = systems.AddComponent<DropController>();
             GameSession session = systems.AddComponent<GameSession>();
+            GameOverDirector finale = systems.AddComponent<GameOverDirector>();
             SetObject(boardLayout, "worldCamera", camera); SetObject(boardLayout, "floor", floor);
             SetObject(boardLayout, "cameraBackground", background);
             SetObject(boardLayout, "leftWall", leftWall); SetObject(boardLayout, "rightWall", rightWall);
@@ -243,7 +244,8 @@ namespace UsagiGame.Editor
             GameHud hud = new GameObject("GameHud").AddComponent<GameHud>();
             SetObject(hud, "scoreText", score); SetObject(hud, "highScoreText", best); SetObject(hud, "nextImage", next);
             SetObject(hud, "pausePanel", pausePanel); SetObject(hud, "resultPanel", resultPanel); SetObject(hud, "resultScoreText", resultScore); SetObject(hud, "resultHighScoreText", resultBest); SetObject(hud, "newRecordLabel", record);
-            SetObject(session, "spawner", spawner); SetObject(session, "mergeResolver", resolver); SetObject(session, "overflowDetector", overflow); SetObject(session, "dropController", drop); SetObject(session, "hud", hud);
+            SetObject(finale, "gameCamera", camera); SetObject(finale, "framing", framing);
+            SetObject(session, "spawner", spawner); SetObject(session, "mergeResolver", resolver); SetObject(session, "overflowDetector", overflow); SetObject(session, "dropController", drop); SetObject(session, "hud", hud); SetObject(session, "gameOverDirector", finale);
             UnityEventTools.AddPersistentListener(pause.onClick, session.Pause); UnityEventTools.AddPersistentListener(resume.onClick, session.Resume);
             UnityEventTools.AddPersistentListener(restartPause.onClick, session.StartGame); UnityEventTools.AddPersistentListener(retry.onClick, session.StartGame);
             UnityEventTools.AddPersistentListener(titlePause.onClick, session.GoToTitle); UnityEventTools.AddPersistentListener(titleResult.onClick, session.GoToTitle);
